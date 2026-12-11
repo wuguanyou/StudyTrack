@@ -69,17 +69,17 @@ Access：停止 API 與 Access 桌面編輯，確認沒有 `.laccdb` 鎖定，�
 
 ## 歷史學生資料綁定
 
-### 管理員查看原有全班資料
+### 管理員在九頁切換與管理學生
 
-依擁有者最新要求，保留原學生資料，不自動綁定。目前 Google 帳號可由管理員私下授予唯讀歷史資料權限：
+依擁有者最新要求，保留原學生資料，不自動綁定。目前 Google 帳號可由管理員私下授予學生管理權限：
 
 ```powershell
 python scripts/grant_history_access.py --email <已完成Google登入的擁有者Email> --confirm
 ```
 
-腳本只將已驗證的 Google sub 加入本機私人 `.env` 的 `ADMIN_GOOGLE_SUBS`，不更改 AccountTable → StudentTable 的關係、不建立共用密碼、不輸出 Google 身分值。重啟 API 後，同一帳號可按頂部「管理員歷史資料」，在原有總覽頁切換歷史學生或全班總覽，搜尋待辦、讀書紀錄、課程與累計時數，查看全班專注度、遲交率、目標達成率、排行榜及預估／實際時數。
+腳本只將已驗證的 Google sub 加入本機私人 `.env` 的 `ADMIN_GOOGLE_SUBS`，不更改 AccountTable → StudentTable 的關係、不建立共用密碼、不輸出 Google 身分值。重啟 API 後，同一帳號可在頂部「操作學生」選擇學生，在原有九頁新增、修改、刪除待辦／讀書紀錄、加退選、設定週目標、使用計時器、月曆與 SQL 報表。選「我的帳號」回到本人資料。全班歷史總覽仍提供唯讀彙整。
 
-歷史 API 只接受 GET，以原匯入資料的非空 StudentID 判定歷史學生。伺服器檢查 Google sub 白名單，一般學生即使自行顯示按鈕也會收到 403。回傳不含帳號、密碼、Session 或 Google Token。查看歷史資料不會重新綁定學生，也不會把歷史紀錄排入目前帳號的 CalendarSync。
+彙整歷史 API 只接受 GET，以原匯入資料的非空 StudentID 判定歷史學生。伺服器檢查 Google sub 白名單，一般學生即使自行顯示按鈕也會收到 403。回傳不含帳號、密碼、Session 或 Google Token。切換操作學生不會重新綁定帳號。編輯資料時，只有目標學生已綁定帳號才寫入該學生的 CalendarSync，絕不排入管理員自己的日曆。每個分頁獨立保存選擇，每次請求帶目標學生 Header；有未完成的編輯或計時器時會阻止切換。
 
 ### 本人資料綁定（另外確認才執行）
 

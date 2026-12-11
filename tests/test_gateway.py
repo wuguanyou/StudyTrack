@@ -20,11 +20,12 @@ def test_gateway_forwards_csrf_origin_and_cookie_without_redirecting_credentials
     response=SimpleNamespace(content=b'{"ok":true}',status_code=200,headers={'Content-Type':'application/json'},
         raw=SimpleNamespace(headers=SimpleNamespace(getlist=lambda key:['studytrack_sid=rotated; HttpOnly; Secure; SameSite=Lax'])))
     with patch('app.requests.request',return_value=response) as req:
-        r=c.post('/api/tasks',json={'TaskTitle':'test'},headers={'Origin':'https://studytrack.example.test','X-CSRF-Token':'csrf'})
+        r=c.post('/api/tasks',json={'TaskTitle':'test'},headers={'Origin':'https://studytrack.example.test','X-CSRF-Token':'csrf','X-StudyTrack-Student':'23'})
     assert r.status_code==200;assert r.json=={'ok':True}
     headers=req.call_args.kwargs['headers']
     assert headers['Origin']=='https://studytrack.example.test'
     assert headers['X-Backend-Token']=='test-gateway-token'
     assert headers['X-Csrf-Token']=='csrf'
+    assert headers['X-Studytrack-Student']=='23'
     assert req.call_args.kwargs['allow_redirects'] is False
     assert 'HttpOnly' in r.headers['Set-Cookie']

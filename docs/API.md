@@ -2,7 +2,7 @@
 
 回覆 JSON。錯誤格式 `{"error":"說明"}`；400 格式不符、401 未登入、403 CSRF／Origin／Gateway 驗證失敗、404 無權存取或不存在、409 資料完整性、429 登入限流、503 後端離線。
 
-先 GET `/api/session` 取得 Cookie 與 `csrf`。所有 POST／PATCH／DELETE 都要附 `X-CSRF-Token`。帳號資料不接受呼叫端傳入其他學生的身分。
+先 GET `/api/session` 取得 Cookie 與 `csrf`。所有 POST／PATCH／DELETE 都要附 `X-CSRF-Token`。一般帳號不可指定其他學生。已授權管理員可加 `X-StudyTrack-Student: <RecStd>`，同一組學習 API 會針對指定學生讀寫；每次請求重新驗證權限，不修改 Session 身分。
 
 | 方法與路徑 | 功能 |
 | --- | --- |
@@ -40,3 +40,9 @@
 # 管理員歷史資料
 
 `GET /api/admin/history`：只允許已列入本機 `ADMIN_GOOGLE_SUBS` 的已驗證 Google 帳號，回傳原匯入學生、修課、待辦、讀書紀錄、統計筆數與實際讀取 SQL。僅含歷史學習資料，不含帳號密碼、Session、Google Token。未登入為 401、非管理員為 403；不接受寫入。不更改個人學生綁定或建立日曆同步工作。
+
+## 管理員九頁學生操作
+
+`GET /api/admin/students` 回傳學生編號、姓名與學號，僅管理員可用。上方「操作學生」選擇後，`/api/me`、修課、待辦、讀書紀錄、報表與日曆狀態 API 使用 `X-StudyTrack-Student` 的目標。`/api/me` 回傳 ActorRecStd、ManagedStudent、CanManageStudents；管理其他學生只能修改姓名、系所及週目標，不能更改其登入資料或公開排行榜設定。普通帳號偽造目標 Header 為 403；找不到學生為 404。寫入仍需 CSRF 與 Origin 驗證。
+
+CalendarSync 以目標學生綁定的 AccountID 寫入；未綁定帳號的歷史學生直接保存在 Access，日後本人授權時補同步。不會使用管理員的 Calendar。Google 授權、撤銷與重試仍由帳號本人進行。

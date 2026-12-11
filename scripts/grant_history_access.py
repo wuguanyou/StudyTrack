@@ -1,4 +1,4 @@
-"""Privately authorize an existing, verified Google identity for history reads."""
+"""Privately authorize an existing, verified Google identity for student management."""
 import argparse
 import json
 import os
@@ -37,7 +37,7 @@ def grant(email):
         finally:
             if temp and Path(temp).exists():Path(temp).unlink()
     finally:engine.dispose()
-    return {'history_read_access_configured':True,'restart_backend_required':True,'student_mapping_changed':False}
+    return {'student_management_access_configured':True,'restart_backend_required':True,'student_mapping_changed':False}
 
 
 if __name__=='__main__':

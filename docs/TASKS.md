@@ -43,6 +43,13 @@
 
 ## 測試證據
 
-`python -m pytest tests -q`：23 passed（19 項後端／日曆、2 項 Gateway、2 項管理員歷史權限），包含 Windows SQLite／Access 雙後端 API 測試及 Calendar mock 測試。`node --check static/app.js` 通過。原始五表匯入兩種引擎均完成；Access 讀取時 Decimal 與 seed 字串數值型別差異以正規化處理。
+`python -m pytest tests -q`：25 passed（19 項後端／日曆、2 項 Gateway、2 項管理員歷史權限、2 項管理員學生操作），包含 Windows SQLite／Access 雙後端 API 測試及 Calendar mock 測試。`node --check static/app.js` 通過。原始五表匯入兩種引擎均完成；Access 讀取時 Decimal 與 seed 字串數值型別差異以正規化處理。
 
 本機測試伺服器改為允許瀏覽器連線後，已完成九頁載入、課程加選、待辦新增／完成／編輯、讀書紀錄新增並連結待辦、週目標修改、個人 SQL 報表、重新整理與 API 重啟後保存、一分鐘計時器完成並儲存等實機驗證。測試資料位於獨立 Access 驗收檔，未加入公開 repository；瀏覽器 console 未出現 JavaScript error。公開站初期顯示後端尚未設定；同日晚間已接通 Quick Tunnel，並完成 Google 登入、待辦與讀書紀錄 CRUD、重新整理保存、真實 Calendar 新增／修改／刪除驗收。
+
+## 管理員九頁操作
+
+- [x] 頂部學生選單跨九頁共用；每個分頁與請求明確指定目標，不改變帳號綁定。
+- [x] 管理員可加退選、設定學生週目標、待辦與讀書紀錄 CRUD，使用個別學生計時器／月曆／分析／獎勵／SQL 報表。
+- [x] 一般帳號禁止指定其他學生；寫入仍驗證 CSRF、Origin 與修課關聯。
+- [x] 同步工作依目標學生帳號歸屬，未綁定歷史學生不使用管理員日曆；Google 授權仍由本人處理。

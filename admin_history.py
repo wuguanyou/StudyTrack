@@ -10,6 +10,14 @@ def can_view_history(app, user):
 
 
 def register_history(app):
+    @app.get('/api/admin/students')
+    def students():
+        if not can_view_history(app,g.user):
+            abort(403,description='僅管理員可切換學生')
+        with app.engine.connect() as c:
+            result=[dict(r) for r in c.execute(select(m.student.c.RecStd,m.student.c.StudentName,m.student.c.StudentID).order_by(m.student.c.RecStd)).mappings()]
+        return jsonify(rows=result)
+
     @app.get('/api/admin/history')
     def history():
         if not can_view_history(app, g.user):

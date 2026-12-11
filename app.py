@@ -116,7 +116,7 @@ def create_app(overrides=None):
             if not base or not app.config['BACKEND_TOKEN']:
                 return jsonify(error='持久資料庫連線尚未設定；請管理員完成本機 API 與 Cloudflare Tunnel。',setup_required=True),503
             if not base.startswith('https://'): fail('Backend requires HTTPS',503)
-            headers={k:v for k,v in request.headers if k.lower() in ('cookie','content-type','x-csrf-token','origin')}
+            headers={k:v for k,v in request.headers if k.lower() in ('cookie','content-type','x-csrf-token','origin','x-studytrack-student')}
             headers['X-Backend-Token']=app.config['BACKEND_TOKEN']
             # Use Render's trusted client IP field only; never forward arbitrary X-Forwarded-For.
             headers['X-StudyTrack-IP']=request.remote_addr or 'unknown'
@@ -159,6 +159,17 @@ def create_app(overrides=None):
             if not g.session or not hmac.compare_digest(request.headers.get('X-CSRF-Token',''),g.session['CsrfToken']): fail('CSRF 驗證失敗，請重新載入',403)
             origin=request.headers.get('Origin')
             if origin and origin!=app.config['PUBLIC_URL']: fail('Origin 驗證失敗',403)
+        g.student_id=g.user['RecStd_FK'] if g.user else None
+        selected=request.headers.get('X-StudyTrack-Student')
+        if selected is not None:
+            if not can_view_history(app,g.user):fail('僅管理員可切換學生',403)
+            if not re.fullmatch(r'[1-9][0-9]{0,9}',selected) or int(selected)>2147483647:fail('學生編號格式錯誤')
+            with app.engine.connect() as c:
+                if not one(c,select(m.student.c.RecStd).where(m.student.c.RecStd==int(selected))):fail('找不到學生',404)
+            g.student_id=int(selected)
+            if request.path.startswith('/auth/') or request.path.startswith('/api/auth/'):
+                fail('登入與授權只能由本人操作',403)
+
     @app.after_request
     def session_cookie(response):
         if getattr(g,'new_sid',None):
@@ -223,16 +234,17 @@ def create_app(overrides=None):
         with app.engine.begin() as c:
             if request.method=='PATCH':
                 d=data(); sv={}; av={}
+                if g.student_id!=g.user['RecStd_FK'] and set(d)&{'Alias','LeaderboardOptIn'}:fail('管理學生時只能修改學生設定',403)
                 for key,limit in [('StudentName',100),('StudentDepartment',100)]:
                     if key in d: sv[key]=textvalue(d[key],key,limit,key=='StudentName')
                 if 'ReadingGoals' in d: sv['ReadingGoals']=number(d['ReadingGoals'],'每週目標',0.1,168)
                 if 'Alias' in d: av['Alias']=textvalue(d['Alias'],'排行榜暱稱',40,True)
                 if 'LeaderboardOptIn' in d: av['LeaderboardOptIn']=number(d['LeaderboardOptIn'],'排行榜設定',0,1,True)
-                if sv:c.execute(m.student.update().where(m.student.c.RecStd==g.user['RecStd_FK']).values(**sv))
+                if sv:c.execute(m.student.update().where(m.student.c.RecStd==g.student_id).values(**sv))
                 if av:c.execute(m.account.update().where(m.account.c.AccountID==g.user['AccountID']).values(**av))
-            s=one(c,select(m.student).where(m.student.c.RecStd==g.user['RecStd_FK']))
+            s=one(c,select(m.student).where(m.student.c.RecStd==g.student_id))
             a=one(c,select(m.account).where(m.account.c.AccountID==g.user['AccountID']))
-        return jsonify(**s,Email=a['Email'],Alias=a['Alias'],LeaderboardOptIn=a['LeaderboardOptIn'],CanViewHistory=can_view_history(app,a))
+        return jsonify(**s,Email=a['Email'],Alias=a['Alias'],LeaderboardOptIn=a['LeaderboardOptIn'],CanViewHistory=can_view_history(app,a),CanManageStudents=can_view_history(app,a),ActorRecStd=a['RecStd_FK'],ManagedStudent=g.student_id!=a['RecStd_FK'])
     @app.get('/api/courses')
     def courses():
         keyword=request.args.get('q','')[:100]; page=max(1,min(1000,request.args.get('page',1,type=int) or 1))
@@ -244,7 +256,7 @@ def create_app(overrides=None):
             else:result=rows(c,q.offset((page-1)*30).limit(30))
         return jsonify(rows=result,page=page)
     def own_enrollment(c,eid,active=False):
-        e=one(c,select(m.enroll).where(m.enroll.c.EnrollID==eid,m.enroll.c.RecStd_FK==g.user['RecStd_FK']))
+        e=one(c,select(m.enroll).where(m.enroll.c.EnrollID==eid,m.enroll.c.RecStd_FK==g.student_id))
         if not e: fail('找不到資料',404)
         if active and e['EnrollStatus']!='修課中': fail('此課程已退選')
         return e
@@ -254,10 +266,10 @@ def create_app(overrides=None):
             if request.method=='POST':
                 d=data(); code=number(d.get('CourseCode'),'課程編號',1,2147483647,True)
                 if not one(c,select(m.course).where(m.course.c.CourseCode==code)):fail('找不到課程',404)
-                old=one(c,select(m.enroll).where(m.enroll.c.RecStd_FK==g.user['RecStd_FK'],m.enroll.c.CourseCode_FK==code))
+                old=one(c,select(m.enroll).where(m.enroll.c.RecStd_FK==g.student_id,m.enroll.c.CourseCode_FK==code))
                 if old:c.execute(m.enroll.update().where(m.enroll.c.EnrollID==old['EnrollID']).values(EnrollStatus='修課中'))
-                else:c.execute(m.enroll.insert().values(RecStd_FK=g.user['RecStd_FK'],CourseCode_FK=code,EnrollStatus='修課中'))
-            return jsonify(rows=rows(c,select(m.enroll,m.course.c.CourseName,m.course.c.Teacher).join(m.course,m.enroll.c.CourseCode_FK==m.course.c.CourseCode).where(m.enroll.c.RecStd_FK==g.user['RecStd_FK'])))
+                else:c.execute(m.enroll.insert().values(RecStd_FK=g.student_id,CourseCode_FK=code,EnrollStatus='修課中'))
+            return jsonify(rows=rows(c,select(m.enroll,m.course.c.CourseName,m.course.c.Teacher).join(m.course,m.enroll.c.CourseCode_FK==m.course.c.CourseCode).where(m.enroll.c.RecStd_FK==g.student_id)))
     @app.delete('/api/enrollments/<int:eid>')
     def withdraw(eid):
         with app.engine.begin() as c:
@@ -296,16 +308,21 @@ def create_app(overrides=None):
             v['TaskEnrollID_FK']=v['EnrollID_FK'] if v['TaskID_FK'] is not None else None
             allowed=allowed|{'TaskEnrollID_FK'}
         return {k:v[k] for k in allowed if k in v}
+    def selected_account(c):
+        return one(c,select(m.account.c.AccountID).where(m.account.c.RecStd_FK==g.student_id))
+    def enqueue_for_student(c,kind,eid,row=None):
+        target=selected_account(c)
+        if target:enqueue(c,target['AccountID'],kind,eid,row)
     def crud(kind,table,pk,eid=None):
         with app.engine.begin() as c:
             old=owned(c,table,pk,eid) if eid else None
             if request.method=='GET':
                 if old:return jsonify(old)
-                ids=select(m.enroll.c.EnrollID).where(m.enroll.c.RecStd_FK==g.user['RecStd_FK'])
+                ids=select(m.enroll.c.EnrollID).where(m.enroll.c.RecStd_FK==g.student_id)
                 return jsonify(rows=rows(c,select(table).where(table.c.EnrollID_FK.in_(ids)).order_by(table.c[pk].desc())))
             if request.method=='DELETE':
                 if kind=='task': c.execute(m.log.update().where(m.log.c.TaskID_FK==eid).values(TaskID_FK=None,TaskEnrollID_FK=None))
-                c.execute(table.delete().where(table.c[pk]==eid));enqueue(c,g.user['AccountID'],kind,eid)
+                c.execute(table.delete().where(table.c[pk]==eid));enqueue_for_student(c,kind,eid)
                 return jsonify(ok=True)
             v=validate(kind,data(),old)
             own_enrollment(c,v['EnrollID_FK'],active=not old or v['EnrollID_FK']!=old['EnrollID_FK'])
@@ -319,7 +336,7 @@ def create_app(overrides=None):
                 # ACE can reject even unchanged FK assignments once child records exist.
                 if changed:c.execute(table.update().where(table.c[pk]==eid).values(**changed))
             else:eid=c.execute(table.insert().values(**v)).inserted_primary_key[0]
-            result=one(c,select(table).where(table.c[pk]==eid));enqueue(c,g.user['AccountID'],kind,eid,result)
+            result=one(c,select(table).where(table.c[pk]==eid));enqueue_for_student(c,kind,eid,result)
         return jsonify(result),200 if old else 201
     for endpoint,kind,table,pk in [('tasks','task',m.task,'TaskID'),('logs','log',m.log,'LogID')]:
         app.add_url_rule('/api/'+endpoint,endpoint+'_list',lambda kind=kind,table=table,pk=pk:crud(kind,table,pk),methods=['GET','POST'])
@@ -327,19 +344,28 @@ def create_app(overrides=None):
     @app.get('/api/leaderboard')
     def leaderboard():
         with app.engine.connect() as c:
+            if can_view_history(app,g.user):
+                students=rows(c,select(m.student.c.RecStd,m.student.c.StudentName))
+                points={s['RecStd']:0 for s in students}
+                for r in rows(c,select(m.task.c.DoneDate,m.task.c.ExpirationDate,m.enroll.c.RecStd_FK).join(m.enroll,m.task.c.EnrollID_FK==m.enroll.c.EnrollID).where(m.task.c.CompletionStatus=='已完成')):
+                    points[r['RecStd_FK']]+=10 if r['DoneDate'] and r['DoneDate']<=r['ExpirationDate'] else 3
+                for r in rows(c,select(m.log.c.Minutes,m.log.c.FocusScore,m.enroll.c.RecStd_FK).join(m.enroll,m.log.c.EnrollID_FK==m.enroll.c.EnrollID)):
+                    points[r['RecStd_FK']]+=r['Minutes']//30+(2 if r['FocusScore']==5 else 0)
+                scores=[{'alias':s['StudentName'],'points':points[s['RecStd']],'self':s['RecStd']==g.student_id} for s in students]
+                return jsonify(rows=sorted(scores,key=lambda x:x['points'],reverse=True))
             users=rows(c,select(m.account.c.RecStd_FK,m.account.c.Alias).where(m.account.c.LeaderboardOptIn==1))
             scores=[]
             for u in users:
                 ids=select(m.enroll.c.EnrollID).where(m.enroll.c.RecStd_FK==u['RecStd_FK'])
                 minutes=c.scalar(select(func.sum(m.log.c.Minutes)).where(m.log.c.EnrollID_FK.in_(ids))) or 0
                 done=c.scalar(select(func.count()).select_from(m.task).where(m.task.c.EnrollID_FK.in_(ids),m.task.c.CompletionStatus=='已完成'))
-                scores.append({'alias':u['Alias'],'points':minutes//10+done*10,'self':u['RecStd_FK']==g.user['RecStd_FK']})
+                scores.append({'alias':u['Alias'],'points':minutes//10+done*10,'self':u['RecStd_FK']==g.student_id})
         return jsonify(rows=sorted(scores,key=lambda x:x['points'],reverse=True)[:10])
     @app.get('/api/reports/<name>')
     def reports(name):
         # SQL laboratory uses named, server-defined queries with mandatory account ownership.
         with app.engine.connect() as c:
-            ids=select(m.enroll.c.EnrollID).where(m.enroll.c.RecStd_FK==g.user['RecStd_FK'])
+            ids=select(m.enroll.c.EnrollID).where(m.enroll.c.RecStd_FK==g.student_id)
             if name=='due':q=select(m.task).where(m.task.c.EnrollID_FK.in_(ids),m.task.c.CompletionStatus!='已完成').order_by(m.task.c.ExpirationDate)
             elif name=='hours':q=select(m.log.c.EnrollID_FK,func.sum(m.log.c.Minutes).label('Minutes')).where(m.log.c.EnrollID_FK.in_(ids)).group_by(m.log.c.EnrollID_FK)
             elif name=='focus':q=select(m.log.c.StudyMethod,func.count().label('Count'),func.avg(m.log.c.FocusScore).label('Focus')).where(m.log.c.EnrollID_FK.in_(ids)).group_by(m.log.c.StudyMethod)
@@ -398,15 +424,18 @@ def create_app(overrides=None):
     @app.get('/api/calendar/status')
     def calendar_status():
         with app.engine.connect() as c:
-            conn=one(c,select(m.google.c.Status,m.google.c.LastError).where(m.google.c.AccountID_FK==g.user['AccountID']))
-            jobs=rows(c,select(m.sync.c.State,m.sync.c.LastError).where(m.sync.c.AccountID_FK==g.user['AccountID']))
-        return jsonify(connection=conn,pending=sum(x['State']=='pending' for x in jobs),errors=sum(bool(x['LastError']) for x in jobs))
+            target=selected_account(c);aid=target['AccountID'] if target else -1
+            conn=one(c,select(m.google.c.Status,m.google.c.LastError).where(m.google.c.AccountID_FK==aid))
+            jobs=rows(c,select(m.sync.c.State,m.sync.c.LastError).where(m.sync.c.AccountID_FK==aid))
+        return jsonify(connection=conn,pending=sum(x['State']=='pending' for x in jobs),errors=sum(bool(x['LastError']) for x in jobs),managed_student=g.student_id!=g.user['RecStd_FK'])
     @app.post('/api/calendar/retry')
     def retry_calendar():
+        if g.student_id!=g.user['RecStd_FK']:fail('日曆授權與重試須由學生本人操作',403)
         with app.engine.begin() as c:c.execute(m.sync.update().where(m.sync.c.AccountID_FK==g.user['AccountID'],m.sync.c.State=='pending').values(NextAttempt=0))
         return jsonify(ok=True)
     @app.delete('/api/calendar/connection')
     def disconnect_calendar():
+        if g.student_id!=g.user['RecStd_FK']:fail('日曆授權須由學生本人管理',403)
         with app.engine.begin() as c:
             c.execute(m.google.delete().where(m.google.c.AccountID_FK==g.user['AccountID']))
         return jsonify(ok=True)
