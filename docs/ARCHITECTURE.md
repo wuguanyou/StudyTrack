@@ -1,5 +1,7 @@
 # 系統架構與資料庫關聯
 
+產品範圍與部署決策以 [最終架構定案](FINAL_ARCHITECTURE.md) 為準；本頁補充資料表關聯與實作限制。
+
 ```mermaid
 flowchart LR
     Browser[瀏覽器：九頁介面] -->|HTTPS / REST / HttpOnly Cookie| Render[Render Singapore Free：Flask Gateway]
