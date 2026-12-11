@@ -1,0 +1,15 @@
+.venv*/
+__pycache__/
+.pytest_cache/
+.env
+data/
+private/
+*.accdb
+*.laccdb
+*.sqlite*
+*.db
+*.log
+*.zip
+test-results/
+tools/
+static/reference.html

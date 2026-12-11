@@ -1,0 +1,36 @@
+# 期末報告 v2.0 補充說明
+
+本文件補充原 15 頁期末報告，保留原檔供比對，不覆寫組員版本。
+
+## 可直接加入報告的更新內容
+
+**研究動機延續**：StudyTrack 持續處理「截止資訊分散、容易遺忘、不清楚學習時間分配」三個問題。v2.0 將原本單一瀏覽器展示提升為具備個人帳號、REST API 與持久資料的應用。
+
+**整體功能**：維持總覽、我的待辦、讀書紀錄、提醒、獎勵、月曆、數據分析、SQL 實驗室及資料庫設計九頁。加強課程搜尋加退選、待辦及讀書紀錄完整 CRUD、週目標設定、計時與個人化分析。排行榜以自願暱稱公開，私人資料不進入全班查詢。
+
+**資料庫設計**：原五張資料表與 6,180 筆原始紀錄保留在本機新資料庫。新增 AccountTable、SessionTable、CalendarConnection、CalendarSync 與 RateLimit。Access 經 pyodbc／SQLAlchemy 實際測試；SQLite 保留為可獨立使用的開發環境。原始 RecStd 不會被登入者任意指定。
+
+**資料完整性**：主外鍵與唯一限制涵蓋學生、課程、修課與帳號關係。分鐘、專注度、列舉狀態與完成時間受到限制。Access 對複合外鍵空值與 SQLite 的行為不同，因此新增 TaskEnrollID_FK 輔助欄位配合 DAO ValidationRule，保證讀書紀錄只能連結相同修課的待辦。
+
+**登入與安全**：Google OAuth 2.0／OpenID Connect 與 Calendar 授權分離。OIDC 使用已驗證 sub 建立帳號；另外提供密碼雜湊登入。Session 存在伺服器且會輪替，Cookie 設 HttpOnly／SameSite，寫入請求驗證 CSRF 與 Origin。前端不持有 Google Secret、Refresh Token 或 Backend Token。
+
+**日曆整合**：授權後建立使用者自己的 StudyTrack 日曆。待辦依截止日期建立事件並提前 24 小時提醒；讀書紀錄依開始時刻與分鐘同步。每筆工作保存 Event ID、同步版本、錯誤與重試狀態。先將資料與工作共同提交，再呼叫 Google，外部 API 故障不影響學習資料保存。
+
+**部署架構**：Render Singapore 免費服務作為前端與 API Gateway；本機 Windows API 透過 Cloudflare Tunnel 連接持久化 Access。禁止使用 Render 免費暫存磁碟保存正式 SQLite。電腦離線時會影響服務可用性，但不刪除本機資料。正式維運需固定 Named Tunnel、Windows 常駐與私人備份。
+
+## 驗收結果與限制
+
+自動測試 19 項通過，涵蓋 SQLite／真實 Access CRUD、不同帳號隔離、Session／CSRF、跨客戶端登入、資料保存、FK／數值限制，以及 Calendar HTTP 模擬成功與失敗路徑。
+
+Google Cloud 專案與 OAuth Client 尚待擁有者設定，因此真實 Google 登入與日曆同步尚未列為通過。Cloudflare Quick Tunnel 回覆 HTTP 429，固定隧道須由擁有者登入設定。程式與自動測試完成，不等於所有外部整合皆已正式驗收；報告展示時應明確區分。
+
+## 建議展示流程
+
+1. 不同帳號登入並檢查資料隔離。
+2. 搜尋課程、加選、建立待辦、記錄讀書、修改與刪除。
+3. 重新整理、另一個裝置登入、重啟本機 API，確認資料仍存在。
+4. 展示主外鍵、專注度 9 被拒絕、不同修課待辦不能連結。
+5. 完成 Google 授權後，展示日曆建立、修改、刪除與提前提醒。
+6. 暫停日曆連線，展示網站仍可保存資料，以及同步恢復後重試。
+
+架構圖及 ERD 參見 [ARCHITECTURE.md](ARCHITECTURE.md)，實際操作與阻礙參見 [OPERATIONS.md](OPERATIONS.md)。
