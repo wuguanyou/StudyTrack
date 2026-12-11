@@ -1,5 +1,7 @@
 # StudyTrack
 
+保留原有九頁與 Access 資料庫；學生個人登入及 Google Calendar 整合為新增功能。管理員可在九頁上方切換學生並直接管理資料。未來交付 ZIP 解壓後，後端讀寫其中指定的同一份 Access；見 [Access 交付說明](docs/ACCESS_DELIVERY.md)。
+
 公開服務：[StudyTrack](https://studytrack-v2-wuguanyou.onrender.com/)（已以免費 Quick Tunnel 接通本機 Access，Google 登入成功；固定隧道仍需可管理網域）。
 
 第 6 組學生學習與待辦管理系統。保留原始 Liquid Glass 美術、淺色／深色與九個功能頁面，改用 Python REST API、個人帳號、伺服器端 Session 及持久化資料庫。
