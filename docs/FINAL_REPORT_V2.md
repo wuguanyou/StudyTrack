@@ -4,7 +4,7 @@
 
 ## 可直接加入報告的更新內容
 
-**研究動機延續**：StudyTrack 持續處理「截止資訊分散、容易遺忘、不清楚學習時間分配」三個問題。v2.0 將原本單一瀏覽器展示提升為具備個人帳號、REST API 與持久資料的應用。
+**研究動機延續**：StudyTrack 持續處理「截止資訊分散、容易遺忘、不清楚學習時間分配」三個問題。目前將原本單一瀏覽器展示提升為具備個人帳號、REST API 與持久資料的應用。
 
 **整體功能**：維持總覽、我的待辦、讀書紀錄、提醒、獎勵、月曆、數據分析、SQL 實驗室及資料庫設計九頁。加強課程搜尋加退選、待辦及讀書紀錄完整 CRUD、週目標設定、計時與個人化分析。排行榜以自願暱稱公開，私人資料不進入全班查詢。
 
@@ -20,9 +20,11 @@
 
 ## 驗收結果與限制
 
-自動測試共 21 項通過（19 項後端／日曆及 2 項 Gateway），涵蓋 SQLite／真實 Access CRUD、不同帳號隔離、Session／CSRF、跨客戶端登入、資料保存、FK／數值限制，以及 Calendar HTTP 模擬成功與失敗路徑。
+自動測試共 23 項通過（19 項後端／日曆、2 項 Gateway 與 2 項管理員歷史權限），涵蓋 SQLite／真實 Access CRUD、不同帳號隔離、Session／CSRF、跨客戶端登入、資料保存、FK／數值限制，以及 Calendar HTTP 模擬成功與失敗路徑。
 
-擁有者已完成 Google Cloud、OAuth Client、測試使用者與日曆授權。本機 Access 環境已通過真實 Google 登入，以及待辦與讀書紀錄的日曆新增、修改、刪除驗收；修改沿用 Event ID，未產生重複事件。Google 已保存待辦提前 1,440 分鐘的 popup 提醒，尚未等待實際通知觸發。詳見 [實際驗收紀錄](CALENDAR_LIVE_VALIDATION.md)。Cloudflare Quick Tunnel 初期回覆 HTTP 429，晚間已成功建立；Render 更新 BACKEND_URL 並部署後已可轉送本機受保護 API，Google 回呼仍指向 Render。真實公開站登入、CRUD 與跨裝置驗收尚待完成；固定隧道則仍需要可管理網域。
+擁有者已完成 Google Cloud、OAuth Client、測試使用者與日曆授權。本機 Access 環境已通過真實 Google 登入，以及待辦與讀書紀錄的日曆新增、修改、刪除驗收；修改沿用 Event ID，未產生重複事件。Google 已保存待辦提前 1,440 分鐘的 popup 提醒，尚未等待實際通知觸發。詳見 [實際驗收紀錄](CALENDAR_LIVE_VALIDATION.md)。Cloudflare Quick Tunnel 初期回覆 HTTP 429，晚間已成功建立；Render 更新 BACKEND_URL 並部署後已可轉送本機受保護 API，Google 回呼仍指向 Render。真實公開站登入、CRUD、重新整理保存與 Calendar 同步均已通過，另一台實體裝置驗收尚待完成；固定隧道則仍需要可管理網域。
+
+擁有者選擇暫不綁定歷史學生資料，改用已驗證 Google 身分的管理員唯讀專區，保留原版全班學生切換、分析與明細檢視。普通帳號仍各自隔離；網站品牌與導覽維持 StudyTrack。
 
 ## 建議展示流程
 
