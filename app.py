@@ -104,7 +104,7 @@ def create_app(overrides=None):
     @app.get('/api/health')
     def health():
         return jsonify(status='ok',mode=app.config['APP_MODE'],version='2.0',
-            storage_configured=bool(app.config['BACKEND_URL']) if app.config['APP_MODE']=='gateway' else True)
+            storage_configured=bool(app.config['BACKEND_URL'] and app.config['BACKEND_TOKEN']) if app.config['APP_MODE']=='gateway' else True)
 
     if app.config['APP_MODE']=='gateway':
         @app.route('/api/<path:path>',methods=['GET','POST','PATCH','DELETE'])
@@ -114,7 +114,7 @@ def create_app(overrides=None):
             if not base or not app.config['BACKEND_TOKEN']:
                 return jsonify(error='持久資料庫連線尚未設定；請管理員完成本機 API 與 Cloudflare Tunnel。',setup_required=True),503
             if not base.startswith('https://'): fail('Backend requires HTTPS',503)
-            headers={k:v for k,v in request.headers if k.lower() in ('cookie','content-type','x-csrf-token')}
+            headers={k:v for k,v in request.headers if k.lower() in ('cookie','content-type','x-csrf-token','origin')}
             headers['X-Backend-Token']=app.config['BACKEND_TOKEN']
             # Use Render's trusted client IP field only; never forward arbitrary X-Forwarded-For.
             headers['X-StudyTrack-IP']=request.remote_addr or 'unknown'
@@ -312,7 +312,10 @@ def create_app(overrides=None):
                 if t['EnrollID_FK']!=v['EnrollID_FK']:fail('讀書紀錄與待辦必須屬於同一門課')
             if kind=='task' and old and old['EnrollID_FK']!=v['EnrollID_FK']:
                 if one(c,select(m.log.c.LogID).where(m.log.c.TaskID_FK==eid)):fail('已有讀書紀錄的待辦不能移到其他課程')
-            if old:c.execute(table.update().where(table.c[pk]==eid).values(**v))
+            if old:
+                changed={k:value for k,value in v.items() if value!=old.get(k)}
+                # ACE can reject even unchanged FK assignments once child records exist.
+                if changed:c.execute(table.update().where(table.c[pk]==eid).values(**changed))
             else:eid=c.execute(table.insert().values(**v)).inserted_primary_key[0]
             result=one(c,select(table).where(table.c[pk]==eid));enqueue(c,g.user['AccountID'],kind,eid,result)
         return jsonify(result),200 if old else 201

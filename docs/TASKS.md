@@ -33,12 +33,13 @@
 
 - [x] 使用者確認 My Workspace，新服務限定 Singapore、free，既有服務不修改。
 - [x] Gateway 模式與離線錯誤處理，禁止 Render 臨時 SQLite backend。
+- [x] 程式已推送 wuguanyou/StudyTrack，新的 Render Web Service 已達 live，公開網址可開啟。
 - [ ] Cloudflare 固定隧道：Quick Tunnel 兩次 HTTP 429，需要擁有者建立 Named Tunnel。
 - [ ] 隧道接通後於 Render 設定 BACKEND_URL／BACKEND_TOKEN，再完成公開站跨裝置資料驗收。
 - [ ] Windows 常駐啟動與實際備份／還原演練。
 
 ## 測試證據
 
-`python -m pytest tests -q`：19 passed，包含 Windows SQLite／Access 雙後端 API 測試及 Calendar mock 測試。`node --check static/app.js` 通過。原始五表匯入兩種引擎均完成；Access 讀取時 Decimal 與 seed 字串數值型別差異以正規化處理。
+`python -m pytest tests -q`：21 passed（19 項後端／日曆加 2 項 Gateway），包含 Windows SQLite／Access 雙後端 API 測試及 Calendar mock 測試。`node --check static/app.js` 通過。原始五表匯入兩種引擎均完成；Access 讀取時 Decimal 與 seed 字串數值型別差異以正規化處理。
 
-本機 in-app browser 無法連線 127.0.0.1（ERR_CONNECTION_TIMED_OUT），因此不將本機逐頁瀏覽器操作列為已通過；須使用本機瀏覽器或接通固定隧道後完成實機驗收。
+本機測試伺服器改為允許瀏覽器連線後，已完成九頁載入、課程加選、待辦新增／完成／編輯、讀書紀錄新增並連結待辦、週目標修改、個人 SQL 報表、重新整理與 API 重啟後保存、一分鐘計時器完成並儲存等實機驗證。測試資料位於獨立 Access 驗收檔，未加入公開 repository；瀏覽器 console 未出現 JavaScript error。公開站已確認顯示尚未設定持久化連線的訊息。

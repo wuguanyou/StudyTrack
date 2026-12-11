@@ -59,6 +59,9 @@ def test_task_log_crud_and_persistence(app):
     assert r.status_code==200,r.json;assert r.json['DoneDate']
     r=c.post('/api/logs',json={'EnrollID_FK':eid,'TaskID_FK':t['TaskID'],'StudyDate':now(),'Minutes':30,'FocusScore':5},headers=h)
     assert r.status_code==201,r.json;l=r.json
+    r=c.patch('/api/tasks/'+str(t['TaskID']),json={'TaskTitle':'有讀書紀錄後仍可修改'},headers=h)
+    assert r.status_code==200,r.json
+    assert c.patch('/api/tasks/'+str(t['TaskID']),json={'TaskTitle':'有讀書紀錄後仍可修改'},headers=h).status_code==200
     assert c.patch('/api/logs/'+str(l['LogID']),json={'Minutes':60,'Reflections':'有收穫'},headers=h).json['Minutes']==60
     # Fresh engine and fresh device authenticate against the same persistent database.
     second=create_app(dict(app.config));other=second.test_client();csrf=other.get('/api/session').json['csrf']
@@ -102,7 +105,7 @@ def test_validation_and_course_integrity(app):
 
 def test_database_constraints(app):
     c,h,_,eid=enrolled(app)
-    for vals in ({'Minutes':0},{'Minutes':60,'FocusScore':9},{'Minutes':60,'EnrollID_FK':999999}):
+    for vals in ({'Minutes':0},{'Minutes':60,'FocusScore':9},{'Minutes':60,'EnrollID_FK':999999},{'Minutes':30,'StudyDate':'2099-01-01T10:00:00'}):
         with pytest.raises(DBAPIError):
             with app.engine.begin() as db:db.execute(m.log.insert().values(**{'EnrollID_FK':eid,'StudyDate':now(),'StudyMethod':'自習',**vals}))
 

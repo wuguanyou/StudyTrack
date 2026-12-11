@@ -20,7 +20,7 @@
 
 ## 驗收結果與限制
 
-自動測試 19 項通過，涵蓋 SQLite／真實 Access CRUD、不同帳號隔離、Session／CSRF、跨客戶端登入、資料保存、FK／數值限制，以及 Calendar HTTP 模擬成功與失敗路徑。
+自動測試共 21 項通過（19 項後端／日曆及 2 項 Gateway），涵蓋 SQLite／真實 Access CRUD、不同帳號隔離、Session／CSRF、跨客戶端登入、資料保存、FK／數值限制，以及 Calendar HTTP 模擬成功與失敗路徑。
 
 Google Cloud 專案與 OAuth Client 尚待擁有者設定，因此真實 Google 登入與日曆同步尚未列為通過。Cloudflare Quick Tunnel 回覆 HTTP 429，固定隧道須由擁有者登入設定。程式與自動測試完成，不等於所有外部整合皆已正式驗收；報告展示時應明確區分。
 

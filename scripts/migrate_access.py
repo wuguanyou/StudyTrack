@@ -11,7 +11,7 @@ RULES={
  'StudentTable':'[ReadingGoals]>0 And [ReadingGoals]<=168',
  'EnrollTable':"[EnrollStatus] In ('修課中','已退選','已完成','已停修','已修畢') And ([TargetScore] Is Null Or ([TargetScore]>=0 And [TargetScore]<=100))",
  'TaskTable':"[TaskType] In ('作業','考試','報告','閱讀','其他') And [CompletionStatus] In ('未完成','進行中','已完成') And [Priority]>=1 And [Priority]<=3 And ([EstHours] Is Null Or [EstHours]>=0) And (([CompletionStatus]='已完成' And [DoneDate] Is Not Null) Or ([CompletionStatus]<>'已完成' And [DoneDate] Is Null))",
- 'StudyLogTable':"[Minutes]>=1 And [Minutes]<=1440 And [Minutes]=Int([Minutes]) And ([FocusScore] Is Null Or ([FocusScore]>=1 And [FocusScore]<=5 And [FocusScore]=Int([FocusScore]))) And [StudyMethod] In ('自習','讀書會','線上課程','刷題','上課複習') And (([TaskID_FK] Is Null And [TaskEnrollID_FK] Is Null) Or ([TaskID_FK] Is Not Null And [TaskEnrollID_FK] Is Not Null And [TaskEnrollID_FK]=[EnrollID_FK]))"
+ 'StudyLogTable':"[Minutes]>=1 And [Minutes]<=1440 And [Minutes]=Int([Minutes]) And ([FocusScore] Is Null Or ([FocusScore]>=1 And [FocusScore]<=5 And [FocusScore]=Int([FocusScore]))) And [StudyMethod] In ('自習','讀書會','線上課程','刷題','上課複習') And (([TaskID_FK] Is Null And [TaskEnrollID_FK] Is Null) Or ([TaskID_FK] Is Not Null And [TaskEnrollID_FK] Is Not Null And [TaskEnrollID_FK]=[EnrollID_FK])) And [StudyDate]<=Format(Now(),\"yyyy-mm-dd\\Thh:nn:ss\")"
 }
 
 def create_access(target, source=None):

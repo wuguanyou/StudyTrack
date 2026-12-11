@@ -1,5 +1,7 @@
 # StudyTrack 2.0
 
+公開服務：[StudyTrack v2.0](https://studytrack-v2-wuguanyou.onrender.com/)（Gateway 已部署，固定隧道及 Google 授權待設定）。
+
 第 6 組學生學習與待辦管理系統。保留原始 Liquid Glass 美術、淺色／深色與九個功能頁面，改用 Python REST API、個人帳號、伺服器端 Session 及持久化資料庫。
 
 ## 本機啟動
@@ -27,7 +29,9 @@ python scripts/migrate_legacy.py C:/private/original.accdb --sqlite data/studytr
 python scripts/migrate_access.py data/StudyTrack-production.accdb --source C:/private/original.accdb
 ```
 
-SQLite 預設保存於 `data/studytrack.sqlite3`。Access 模式在 `.env` 設定 `ACCESS_DATABASE_PATH` 的絕對路徑。Access 與 SQLite 可分別啟動測試，切換不會自動合併兩邊後續修改。資料庫格式及日期會正規化，保留原始五表所有既有紀錄。Access 的可空複合外鍵以新增 `TaskEnrollID_FK` 輔助欄位實作；驗證規則要求它與紀錄的修課一致，未關聯待辦時兩個欄位皆為空。
+本開發機若要先使用本機介面，可執行 `./scripts/start-local.ps1 -Python ../.venv-win/Scripts/python.exe -LocalOnly`；加 `-SQLite` 可切回 SQLite 測試。一般 clone 請使用自己建立的 `.venv/Scripts/python.exe`。
+
+SQLite 預設保存於 `data/studytrack.sqlite3`。Access 模式在 `.env` 設定 `ACCESS_DATABASE_PATH` 的絕對路徑。Access 與 SQLite 可分別啟動測試，切換不會自動合併兩邊後續修改。資料庫格式及日期會正規化，保留原始五表所有既有紀錄。可用 `python scripts/verify_data.py <原始.accdb> <目標.accdb或sqlite3>` 逐筆驗證，輸出僅含筆數，不列印私人資料。Access 的可空複合外鍵以新增 `TaskEnrollID_FK` 輔助欄位實作；驗證規則要求它與紀錄的修課一致，未關聯待辦時兩個欄位皆為空。
 
 既有學生資料保留但不自動讓新帳號認領，避免輸入學號即可取得他人的私人資料。若需要將歷史紀錄交給真實帳號，管理員必須先確認身分，再用 `scripts/link_legacy.py` 明確綁定；網站沒有任意切換學生功能。
 

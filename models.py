@@ -1,9 +1,10 @@
 """The original five domain tables, plus account/session and durable Calendar outbox."""
 from sqlalchemy import (MetaData, Table, Column as C, Integer as I, String as S,
                         Text, Float, ForeignKey as FK, ForeignKeyConstraint, CheckConstraint as Check,
-                        UniqueConstraint, create_engine, event)
+                        UniqueConstraint, create_engine, event, text, DDL)
 from pathlib import Path
 import json
+import re
 
 meta = MetaData()
 course = Table('CourseTable', meta,
@@ -68,7 +69,23 @@ rate = Table('RateLimit', meta, C('Key', S(100), primary_key=True),
 # Access uses DAO table validation rules instead of unsupported SQL CHECK DDL.
 for table in meta.tables.values():
     for constraint in table.constraints:
-        if isinstance(constraint, Check): constraint.ddl_if(dialect=('sqlite','postgresql'))
+        if isinstance(constraint, Check):
+            # Mixed-case legacy identifiers must remain quoted on PostgreSQL too.
+            expression=str(constraint.sqltext)
+            for name in sorted(table.c.keys(),key=len,reverse=True):
+                expression=re.sub(r'\b'+name+r'\b','"'+name+'"',expression)
+            constraint.sqltext=text(expression)
+            constraint.ddl_if(dialect=('sqlite','postgresql'))
+log.append_constraint(Check('typeof("Minutes") = \'integer\' AND ("FocusScore" IS NULL OR typeof("FocusScore") = \'integer\')').ddl_if(dialect=('sqlite',)))
+task.append_constraint(Check('length(trim("TaskTitle")) > 0').ddl_if(dialect=('sqlite','postgresql')))
+student.append_constraint(Check('"StudentID" IS NULL OR (length("StudentID") > 0 AND "StudentID" NOT GLOB \'*[^A-Za-z0-9]*\')').ddl_if(dialect=('sqlite',)))
+
+def sqlite_date_rules(engine):
+    with engine.begin() as c:
+        for op in ('INSERT','UPDATE'):
+            c.exec_driver_sql('CREATE TRIGGER IF NOT EXISTS validate_log_date_'+op.lower()+
+                ' BEFORE '+op+' ON "StudyLogTable" WHEN NEW."StudyDate" > strftime(\'%Y-%m-%dT%H:%M:%S\',\'now\',\'+8 hours\') '
+                'OR julianday(NEW."StudyDate") IS NULL BEGIN SELECT RAISE(ABORT,\'Invalid study date\'); END')
 
 def database(config):
     if config.get('ACCESS_DATABASE_PATH'):
@@ -91,6 +108,7 @@ def database(config):
             conn.execute('PRAGMA journal_mode=WAL')
     if engine.dialect.name != 'access':
         meta.create_all(engine)
+        if engine.dialect.name=='sqlite':sqlite_date_rules(engine)
     # Access schema and table validation rules are installed by migrate_access.py.
     return engine
 

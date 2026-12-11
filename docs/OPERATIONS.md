@@ -29,6 +29,8 @@
 
 ## Render
 
+本次建立的新服務：[studytrack-v2-wuguanyou](https://studytrack-v2-wuguanyou.onrender.com/)，[Dashboard](https://dashboard.render.com/web/srv-dcdpiclbedkc73a17le0)。已確認 Singapore／free 與首次部署 live。固定隧道未接通前，公開站顯示未設定後端連線，註冊與資料操作不啟用。
+
 新建服務而非修改既有服務，來源只允許 `wuguanyou/StudyTrack`，地區 Singapore、plan free、branch main、build `pip install -r requirements.txt`、start `python app.py`。環境變數以 Dashboard 或已驗證的 MCP 設定。健康檢查可設 `/api/health`；回覆 status=ok 僅表示 gateway 程序可運作，storage_configured=false 表示尚未設定後端，不能視為完整系統驗收。
 
 Render 免費磁碟非持久化，因此 gateway 模式不在 Render 存資料庫。程式阻止 Render backend 使用本機 SQLite。免費 Render 會閒置休眠，首次請求可能需等待喚醒。[Render 免費方案限制](https://render.com/docs/free)。本專案不建立付費資源或自行升級。
