@@ -5,8 +5,10 @@ import models as m
 
 
 def can_view_history(app, user):
+    if not user:return False
+    accounts={s.strip() for s in app.config.get('ADMIN_ACCOUNT_IDS','').split(',') if s.strip()}
     subjects = {s.strip() for s in app.config.get('ADMIN_GOOGLE_SUBS', '').split(',') if s.strip()}
-    return bool(user and user.get('GoogleSub') and user['GoogleSub'] in subjects)
+    return str(user.get('AccountID')) in accounts or bool(user.get('GoogleSub') and user['GoogleSub'] in subjects)
 
 
 def register_history(app):

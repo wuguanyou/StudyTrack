@@ -94,7 +94,7 @@ erDiagram
 - Session Cookie 使用 256 位隨機值，資料庫僅保存 SHA-256 摘要。登入與登出輪替 Session，最長 7 天，匿名 CSRF Session 1 小時。
 - 修改 API 驗證 CSRF Token 與存在時的 Origin。OAuth 使用 Authlib 驗證 state、nonce、簽章、issuer、audience 與 PKCE。
 - 所有私人查詢由 AccountID → RecStd → EnrollID 授權。未授權物件回覆 404。
-- 管理員歷史資料另以本機 ADMIN_GOOGLE_SUBS 白名單授權已驗證的 Google 身分，歷史彙整僅 GET；九頁操作以 X-StudyTrack-Student 明確指定目標，可管理其學習資料，不修改登入者 RecStd。CalendarSync 使用目標學生的 AccountID；未綁定帳號則不建立同步工作。一般帳號不可使用此入口。
+- 管理員歷史資料另以本機 ADMIN_GOOGLE_SUBS 白名單授權已驗證的 Google 身分，或由本機擁有者明確授予 ADMIN_ACCOUNT_IDS 以支援離線展示，歷史彙整僅 GET；九頁操作以 X-StudyTrack-Student 明確指定目標，可管理其學習資料，不修改登入者 RecStd。CalendarSync 使用目標學生的 AccountID；未綁定帳號則不建立同步工作。一般帳號不可使用此入口。
 - StudentID、GoogleSub、Email、帳號對學生關係、學生對課程修課關係有唯一限制；PK／FK 由資料庫實際執行。
 - Minutes 1–1440，FocusScore 1–5，ReadingGoals 大於 0 至 168。API 拒絕小數分鐘、錯誤列舉、空白標題與未來讀書日期；資料庫保留 CHECK 或 Access DAO ValidationRule。
 - 讀書紀錄連結待辦時，以 `(TaskID_FK, TaskEnrollID_FK)` 複合外鍵參照 `(TaskID, EnrollID_FK)`，另驗證 TaskEnrollID_FK 等於紀錄的 EnrollID_FK。這解決 Access 不能接受只有一側為空的複合外鍵問題。

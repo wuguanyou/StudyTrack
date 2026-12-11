@@ -53,6 +53,7 @@ def create_app(overrides=None):
         SECRET_KEY=os.getenv('SECRET_KEY'),TOKEN_ENCRYPTION_KEY=os.getenv('TOKEN_ENCRYPTION_KEY'),
         GOOGLE_CLIENT_ID=os.getenv('GOOGLE_CLIENT_ID',''),GOOGLE_CLIENT_SECRET=os.getenv('GOOGLE_CLIENT_SECRET',''),
         ADMIN_GOOGLE_SUBS=os.getenv('ADMIN_GOOGLE_SUBS',''),
+        ADMIN_ACCOUNT_IDS=os.getenv('ADMIN_ACCOUNT_IDS',''),
         MAX_CONTENT_LENGTH=65536,SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE='Lax',
         PERMANENT_SESSION_LIFETIME=timedelta(minutes=10))
     if overrides: app.config.update(overrides)

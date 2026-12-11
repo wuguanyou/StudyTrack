@@ -84,3 +84,7 @@ python scripts/grant_history_access.py --email <已完成Google登入的擁有�
 ### 本人資料綁定（另外確認才執行）
 
 管理員先私下核對使用者身分與原 RecStd。`python scripts/link_legacy.py --email <Email> --student <RecStd> --confirm` 只允許將尚無學習資料的新帳號綁定未被認領的舊學生。腳本不對網路開放、不依公開學號自動認領，會撤銷現有 Session。
+
+## 不使用 Google 的本機交付展示
+
+完整解壓交付 ZIP 後依 START_HERE.md 建立環境；setup_access_delivery.py 會產生新的私人金鑰並指定包內 Access，不包含任何既有帳號密碼或 Google Token。先在網站自行註冊密碼帳號，停止 API，由本機擁有者執行 `python scripts/grant_history_access.py --email <剛註冊的Email> --local-account --confirm`，再重啟 API，即可在九頁上方切換學生管理資料。此模式以明確的 AccountID 私人白名單授權，一般使用者不能自行升級角色。Google 功能仍可另外設定。

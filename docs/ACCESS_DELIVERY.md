@@ -32,6 +32,8 @@ StudyTrack/
 
 正式打包前應從副本移除真人帳號的 Session、Google Token、Calendar 連線與同步工作、登入限流及真人帳號驗證資料，保留原有五張學習資料表與必要空白新表。不要直接交出目前已登入且已授權的工作資料庫。保留在自己電腦運作的原庫不做上述清除。
 
-`.env`、Google OAuth JSON、Client Secret、Backend Token、加密金鑰與管理員 Google 身分白名單不放入 ZIP。接收者使用自己的私人設定；Google 登入及日曆需另外設定 OAuth Client 和回呼網址。首次登入的新帳號不會自動認領歷史學生，管理員資格由擁有者私下授予。
+`.env`、Google OAuth JSON、Client Secret、Backend Token、加密金鑰與管理員身分白名單不放入 ZIP。接收者使用自己的私人設定；Google 登入及日曆需另外設定 OAuth Client 和回呼網址。首次登入的新帳號不會自動認領歷史學生，管理員資格由擁有者私下授予。
 
-本文件定義交付方式，尚未製作或上傳交付 ZIP。若之後提供另一份 Access，應先比對資料表、關聯、欄位與原始筆數，再決定匯入或升級，不直接覆蓋現有資料。
+交付 ZIP 已在本機建立，尚未對外上傳。先閱讀包內 START_HERE.md；可以不設定 Google 金鑰，先建立本機密碼帳號，由本機擁有者透過 grant_history_access.py --local-account --confirm 明確授予管理員權限，再展示原有九頁。若之後提供另一份 Access，應先比對資料表、關聯、欄位與原始筆數，再決定匯入或升級，不直接覆蓋現有資料。
+
+交付流程以已停止 API 時取得的一致性備份為來源，只修改新副本。移除真實帳號、Session、Google 連線／Token、同步與限流資料後，用 Access CompactDatabase 產生全新檔案，避免刪除資料留在未使用頁面。五張學習資料表逐筆比對不變，驗收結果寫入包內 DELIVERY_VALIDATION.json。
