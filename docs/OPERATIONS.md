@@ -15,7 +15,33 @@
 
 ## Cloudflare 固定隧道（需要擁有者登入與網域）
 
-本次 Quick Tunnel 於 2026-12-11 兩次回覆 HTTP 429 `Tunnelstore request failed`，未取得可用 hostname。此限制不能靠將私人 Access 上傳 GitHub 解決。Quick Tunnel 僅供測試，不能作為正式連線保證。
+2026-12-11 初期 Quick Tunnel 兩次回覆 HTTP 429；晚間使用 cloudflared 2026.12.0 已成功建立。Render 的 BACKEND_URL 已更新並部署，公開 API 可透過隧道連到本機 Access。無網域可使用此免費臨時方案；不保證可用性，關閉或重啟後網址會改變。不能以此視為固定隧道已完成。
+
+### 無網域的測試啟動方式
+
+先在第一個 PowerShell 視窗啟動受保護的 API（不可加 `-LocalOnly`）：
+
+```powershell
+./scripts/start-local.ps1 -Python ../.venv-win/Scripts/python.exe -Port 8001
+```
+
+私人 `.env` 須維持 `APP_ENV=production`、`APP_MODE=backend`、`REQUIRE_BACKEND_TOKEN=1`、`PUBLIC_URL=https://studytrack-v2-wuguanyou.onrender.com`，以及現有 Access 路徑與金鑰。一般 clone 請使用自己的 Python venv 路徑。
+
+第二個 PowerShell 視窗執行：
+
+```powershell
+./scripts/start-quick-tunnel.ps1 -Port 8001
+```
+
+腳本先確認未帶 Backend Token 的 API 請求會收到 403，再建立隧道。將印出的 `https://…trycloudflare.com` 設為自己 Render 服務的 BACKEND_URL，保留其餘環境變數並重新部署。不要直接公開以 `-LocalOnly` 啟動的開發 API。兩個視窗需保持執行，Windows 不可休眠。
+
+Google OAuth 回呼網址維持 Render 的 `/auth/google/callback` 與 `/auth/calendar/callback`，不用隨臨時隧道網址變更。Google 金鑰與加密 Token 只留在本機後端。每次隧道重啟都需重新設定 Render BACKEND_URL；不需修改或上傳 Access 檔案。
+
+讀取驗證：`python scripts/verify_public_gateway.py --public https://studytrack-v2-wuguanyou.onrender.com --tunnel <新的隧道HTTPS網址>`。此檢查涵蓋直接存取拒絕、Render API 轉送、Google 回呼網址；不能取代實際登入與 CRUD 驗收。
+
+### 改為固定公開網址
+
+需要可加入 Cloudflare 管理的自有網域，或由學校／組織管理者提供並設定的網域。現有 Render 的 onrender.com 網址不能當作自有 DNS zone 使用。本專案不代購網域或開通付費方案；沒有網域時先維持上述臨時測試流程。
 
 1. 登入 Cloudflare Zero Trust，建立 Cloudflared Named Tunnel。
 2. 將擁有者管理網域的一個 hostname 指向該 Tunnel；服務 URL 設為 `http://127.0.0.1:8000`。
@@ -29,7 +55,7 @@
 
 ## Render
 
-本次建立的新服務：[studytrack-v2-wuguanyou](https://studytrack-v2-wuguanyou.onrender.com/)，[Dashboard](https://dashboard.render.com/web/srv-dcdpiclbedkc73a17le0)。已確認 Singapore／free 與首次部署 live。固定隧道未接通前，公開站顯示未設定後端連線，註冊與資料操作不啟用。
+本次建立的新服務：[studytrack-v2-wuguanyou](https://studytrack-v2-wuguanyou.onrender.com/)，[Dashboard](https://dashboard.render.com/web/srv-dcdpiclbedkc73a17le0)。已確認 Singapore／free。2026-12-11 晚間已透過 Quick Tunnel 接通本機受保護 API，驗證 `storage_configured=true`、Google 登入啟用與 Render 回呼網址正確。真實公開站登入與 CRUD 仍須依驗收紀錄確認。臨時隧道離線或重啟後，應重新檢查 BACKEND_URL 與服務狀態。
 
 新建服務而非修改既有服務，來源只允許 `wuguanyou/StudyTrack`，地區 Singapore、plan free、branch main、build `pip install -r requirements.txt`、start `python app.py`。環境變數以 Dashboard 或已驗證的 MCP 設定。健康檢查可設 `/api/health`；回覆 status=ok 僅表示 gateway 程序可運作，storage_configured=false 表示尚未設定後端，不能視為完整系統驗收。
 
@@ -42,5 +68,19 @@ Access：停止 API 與 Access 桌面編輯，確認沒有 `.laccdb` 鎖定，�
 還原到新路徑，確認五表筆數、FK／驗證、Session／Calendar 資料後，修改環境變數切換。不要覆寫原始 Group6 資料庫。
 
 ## 歷史學生資料綁定
+
+### 管理員查看原有全班資料
+
+依擁有者最新要求，保留原學生資料，不自動綁定。目前 Google 帳號可由管理員私下授予唯讀歷史資料權限：
+
+```powershell
+python scripts/grant_history_access.py --email <已完成Google登入的擁有者Email> --confirm
+```
+
+腳本只將已驗證的 Google sub 加入本機私人 `.env` 的 `ADMIN_GOOGLE_SUBS`，不更改 AccountTable → StudentTable 的關係、不建立共用密碼、不輸出 Google 身分值。重啟 API 後，同一帳號可按頂部「管理員歷史資料」，在原有總覽頁切換歷史學生或全班總覽，搜尋待辦、讀書紀錄、課程與累計時數，查看全班專注度、遲交率、目標達成率、排行榜及預估／實際時數。
+
+歷史 API 只接受 GET，以原匯入資料的非空 StudentID 判定歷史學生。伺服器檢查 Google sub 白名單，一般學生即使自行顯示按鈕也會收到 403。回傳不含帳號、密碼、Session 或 Google Token。查看歷史資料不會重新綁定學生，也不會把歷史紀錄排入目前帳號的 CalendarSync。
+
+### 本人資料綁定（另外確認才執行）
 
 管理員先私下核對使用者身分與原 RecStd。`python scripts/link_legacy.py --email <Email> --student <RecStd> --confirm` 只允許將尚無學習資料的新帳號綁定未被認領的舊學生。腳本不對網路開放、不依公開學號自動認領，會撤銷現有 Session。

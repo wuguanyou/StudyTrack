@@ -1,6 +1,6 @@
-# StudyTrack 2.0
+# StudyTrack
 
-公開服務：[StudyTrack v2.0](https://studytrack-v2-wuguanyou.onrender.com/)（Gateway 已部署，固定隧道及 Google 授權待設定）。
+公開服務：[StudyTrack](https://studytrack-v2-wuguanyou.onrender.com/)（已以免費 Quick Tunnel 接通本機 Access，Google 登入成功；固定隧道仍需可管理網域）。
 
 第 6 組學生學習與待辦管理系統。保留原始 Liquid Glass 美術、淺色／深色與九個功能頁面，改用 Python REST API、個人帳號、伺服器端 Session 及持久化資料庫。
 
@@ -41,6 +41,8 @@ SQLite 預設保存於 `data/studytrack.sqlite3`。Access 模式在 `.env` 設�
 
 SQL 實驗室執行後端定義的具名 SQL 報表，僅查詢登入者資料。舊版 `/api/sql` 已移除。瀏覽器不再送任意 SQL 或學生身分。
 
+擁有者可使用原 Google 帳號的「管理員歷史資料」入口，唯讀切換原有學生與全班總覽，查看原版課程、待辦、讀書紀錄、全班分析及排行榜。一般帳號仍只管理自己的資料。此功能不會自動綁定歷史學生，也不會同步其他學生資料到管理員日曆。詳見 [原版功能保留對照](docs/ORIGINAL_FEATURES.md) 與操作手冊。
+
 ## Google 登入與日曆
 
 先完成 [Google Cloud 操作與阻礙](docs/OPERATIONS.md)。登入僅要求 `openid email profile`；使用者另按日曆授權才要求 StudyTrack 自建日曆權限與日曆清單讀取。不同意授權仍可使用網站。
@@ -57,6 +59,8 @@ Render 不儲存正式 SQLite。程式會拒絕在 Render 以 SQLite backend 模
 
 Quick Tunnel 僅供驗證，主機名每次重啟都會改變，無 uptime 保證。正式運作要由擁有者登入 Cloudflare 建立 Named Tunnel、固定 hostname，並讓 Windows API／Tunnel 隨系統啟動。電腦關機或休眠時 API 無法使用，但 Access 資料仍保留。詳見 [操作手冊](docs/OPERATIONS.md)。
 
+沒有網域時，可先以 `scripts/start-local.ps1 -Port 8001` 啟動受 Backend Token 保護的 API（不要加 `-LocalOnly`），再執行 `scripts/start-quick-tunnel.ps1 -Port 8001`。將產生的臨時網址更新至 Render BACKEND_URL 並部署；Google 回呼仍維持 Render 網址。詳見操作手冊的無網域流程。
+
 ## 測試與文件
 
 ```powershell
@@ -70,6 +74,6 @@ Windows 測試同時覆蓋 SQLite 與實際 Access ODBC；其他平台覆蓋 SQL
 - [系統架構與資料庫關聯圖](docs/ARCHITECTURE.md)
 - [REST API](docs/API.md)
 - [Google、Cloudflare 與部署操作](docs/OPERATIONS.md)
-- [期末報告 v2.0 補充說明](docs/FINAL_REPORT_V2.md)
+- [期末報告補充說明](docs/FINAL_REPORT_V2.md)
 
 原始參考為組員網站、Group6 原始 ZIP、StudyTrack_Render.zip 與 15 頁期末報告。所有私人原始檔保留於開發機，未提交至本公開儲存庫。

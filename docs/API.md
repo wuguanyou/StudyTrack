@@ -37,3 +37,6 @@
 新增讀書紀錄必要欄位：EnrollID_FK、Minutes。可填 TaskID_FK、StudyDate、StudyMethod、FocusScore、ReadingContent、Reflections。TaskEnrollID_FK 由伺服器管理，不允許客戶端改寫。
 
 所有 PATCH 只更新指定欄位並重新驗證整筆資料。退選課程可維護歷史紀錄，但不得新增待辦或讀書紀錄；先重新加選即可新增。
+# 管理員歷史資料
+
+`GET /api/admin/history`：只允許已列入本機 `ADMIN_GOOGLE_SUBS` 的已驗證 Google 帳號，回傳原匯入學生、修課、待辦、讀書紀錄、統計筆數與實際讀取 SQL。僅含歷史學習資料，不含帳號密碼、Session、Google Token。未登入為 401、非管理員為 403；不接受寫入。不更改個人學生綁定或建立日曆同步工作。

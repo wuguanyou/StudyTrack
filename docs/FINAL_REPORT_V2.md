@@ -1,4 +1,4 @@
-# 期末報告 v2.0 補充說明
+# StudyTrack 期末報告補充說明
 
 本文件補充原 15 頁期末報告，保留原檔供比對，不覆寫組員版本。
 
@@ -22,7 +22,7 @@
 
 自動測試共 21 項通過（19 項後端／日曆及 2 項 Gateway），涵蓋 SQLite／真實 Access CRUD、不同帳號隔離、Session／CSRF、跨客戶端登入、資料保存、FK／數值限制，以及 Calendar HTTP 模擬成功與失敗路徑。
 
-Google Cloud 專案與 OAuth Client 尚待擁有者設定，因此真實 Google 登入與日曆同步尚未列為通過。Cloudflare Quick Tunnel 回覆 HTTP 429，固定隧道須由擁有者登入設定。程式與自動測試完成，不等於所有外部整合皆已正式驗收；報告展示時應明確區分。
+擁有者已完成 Google Cloud、OAuth Client、測試使用者與日曆授權。本機 Access 環境已通過真實 Google 登入，以及待辦與讀書紀錄的日曆新增、修改、刪除驗收；修改沿用 Event ID，未產生重複事件。Google 已保存待辦提前 1,440 分鐘的 popup 提醒，尚未等待實際通知觸發。詳見 [實際驗收紀錄](CALENDAR_LIVE_VALIDATION.md)。Cloudflare Quick Tunnel 初期回覆 HTTP 429，晚間已成功建立；Render 更新 BACKEND_URL 並部署後已可轉送本機受保護 API，Google 回呼仍指向 Render。真實公開站登入、CRUD 與跨裝置驗收尚待完成；固定隧道則仍需要可管理網域。
 
 ## 建議展示流程
 

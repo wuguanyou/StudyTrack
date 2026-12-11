@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
     Browser[瀏覽器：九頁介面] -->|HTTPS / REST / HttpOnly Cookie| Render[Render Singapore Free：Flask Gateway]
-    Render -->|HTTPS + X-Backend-Token| Tunnel[Cloudflare Named Tunnel]
+    Render -->|HTTPS + X-Backend-Token| Tunnel[Cloudflare Tunnel：目前 Quick Tunnel，固定部署改 Named Tunnel]
     Tunnel --> API[Windows Python / Waitress API]
     API -->|SQLAlchemy / pyodbc| Access[(本機持久化 Access)]
     API -.開發環境可切換.-> SQLite[(磁碟 SQLite)]
@@ -94,6 +94,7 @@ erDiagram
 - Session Cookie 使用 256 位隨機值，資料庫僅保存 SHA-256 摘要。登入與登出輪替 Session，最長 7 天，匿名 CSRF Session 1 小時。
 - 修改 API 驗證 CSRF Token 與存在時的 Origin。OAuth 使用 Authlib 驗證 state、nonce、簽章、issuer、audience 與 PKCE。
 - 所有私人查詢由 AccountID → RecStd → EnrollID 授權。未授權物件回覆 404。
+- 管理員歷史資料另以本機 ADMIN_GOOGLE_SUBS 白名單授權已驗證的 Google 身分，僅 GET 讀取匯入學生資料；不修改登入者 RecStd、不提供跨學生寫入，也不建立日曆同步工作。一般帳號不可使用此入口。
 - StudentID、GoogleSub、Email、帳號對學生關係、學生對課程修課關係有唯一限制；PK／FK 由資料庫實際執行。
 - Minutes 1–1440，FocusScore 1–5，ReadingGoals 大於 0 至 168。API 拒絕小數分鐘、錯誤列舉、空白標題與未來讀書日期；資料庫保留 CHECK 或 Access DAO ValidationRule。
 - 讀書紀錄連結待辦時，以 `(TaskID_FK, TaskEnrollID_FK)` 複合外鍵參照 `(TaskID, EnrollID_FK)`，另驗證 TaskEnrollID_FK 等於紀錄的 EnrollID_FK。這解決 Access 不能接受只有一側為空的複合外鍵問題。

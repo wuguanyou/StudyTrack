@@ -1,4 +1,4 @@
-# StudyTrack v2.0 任務與驗收
+# StudyTrack 任務與驗收
 
 更新日期：2026-12-11（Asia/Taipei）。勾選代表已有程式或測試證據，不表示尚待外部授權的整體流程已驗收。
 
@@ -26,16 +26,19 @@
 - [x] 待辦／紀錄 CRUD 同交易寫入持久同步佇列。
 - [x] 加密 Token、Refresh Token 更新、撤銷後重新授權、退避與重試、版本競爭保護。
 - [x] 模擬 HTTP 測試覆蓋建立／更新／刪除、失敗重試、Token 更新與撤銷。
-- [ ] 擁有者建立 Google OAuth Client、同意畫面、Calendar API 與實際 Redirect URI。
-- [ ] 真實 Google 帳號登入與日曆新增／修改／刪除端到端驗收。
+- [x] 擁有者建立 Google OAuth Client、同意畫面、Calendar API 與 Render／本機 Redirect URI。
+- [x] 本機 Access：真實 Google 帳號登入與日曆新增／修改／刪除端到端驗收，詳見 CALENDAR_LIVE_VALIDATION.md。公開 Render 流程仍待固定隧道。
 
 ## 部署與外部阻礙
 
 - [x] 使用者確認 My Workspace，新服務限定 Singapore、free，既有服務不修改。
 - [x] Gateway 模式與離線錯誤處理，禁止 Render 臨時 SQLite backend。
 - [x] 程式已推送 wuguanyou/StudyTrack，新的 Render Web Service 已達 live，公開網址可開啟。
-- [ ] Cloudflare 固定隧道：Quick Tunnel 兩次 HTTP 429，需要擁有者建立 Named Tunnel。
-- [ ] 隧道接通後於 Render 設定 BACKEND_URL／BACKEND_TOKEN，再完成公開站跨裝置資料驗收。
+- [x] 無網域 Quick Tunnel 已接通，直接未授權 API 為 403；Render BACKEND_URL 已設定並部署，Google 回呼使用 Render。
+- [ ] Cloudflare 固定隧道：需要可管理網域；目前使用會變動網址的免費 Quick Tunnel。
+- [x] Render 公開站 Google 登入、待辦／讀書紀錄 CRUD 與真實 Google Calendar 同步驗收，重新整理後資料保存。
+- [ ] 使用者另外一台實體裝置登入驗收（跨客戶端保存已有自動測試）。
+- [x] 依擁有者要求保留原版首頁、九頁導覽；新增 Google 身分白名單管理員唯讀歷史資料入口，暫不綁定舊學生。
 - [ ] Windows 常駐啟動與實際備份／還原演練。
 
 ## 測試證據

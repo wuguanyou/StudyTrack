@@ -13,6 +13,7 @@ from cryptography.fernet import Fernet
 import requests
 import models as m
 from calendar_sync import enqueue, CalendarWorker
+from admin_history import can_view_history, register_history
 
 ROOT=Path(__file__).resolve().parent
 TZ=timezone(timedelta(hours=8))
@@ -51,6 +52,7 @@ def create_app(overrides=None):
         REQUIRE_BACKEND_TOKEN=os.getenv('REQUIRE_BACKEND_TOKEN')=='1',
         SECRET_KEY=os.getenv('SECRET_KEY'),TOKEN_ENCRYPTION_KEY=os.getenv('TOKEN_ENCRYPTION_KEY'),
         GOOGLE_CLIENT_ID=os.getenv('GOOGLE_CLIENT_ID',''),GOOGLE_CLIENT_SECRET=os.getenv('GOOGLE_CLIENT_SECRET',''),
+        ADMIN_GOOGLE_SUBS=os.getenv('ADMIN_GOOGLE_SUBS',''),
         MAX_CONTENT_LENGTH=65536,SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE='Lax',
         PERMANENT_SESSION_LIFETIME=timedelta(minutes=10))
     if overrides: app.config.update(overrides)
@@ -99,7 +101,7 @@ def create_app(overrides=None):
     app.static_folder=str(ROOT/'static')
     @app.get('/static/<name>')
     def static_asset(name):
-        if name not in ('app.js','style.css'): fail('Not found',404)
+        if name not in ('app.js','style.css','admin-history.js'): fail('Not found',404)
         return app.send_static_file(name)
     @app.get('/api/health')
     def health():
@@ -230,7 +232,7 @@ def create_app(overrides=None):
                 if av:c.execute(m.account.update().where(m.account.c.AccountID==g.user['AccountID']).values(**av))
             s=one(c,select(m.student).where(m.student.c.RecStd==g.user['RecStd_FK']))
             a=one(c,select(m.account).where(m.account.c.AccountID==g.user['AccountID']))
-        return jsonify(**s,Email=a['Email'],Alias=a['Alias'],LeaderboardOptIn=a['LeaderboardOptIn'])
+        return jsonify(**s,Email=a['Email'],Alias=a['Alias'],LeaderboardOptIn=a['LeaderboardOptIn'],CanViewHistory=can_view_history(app,a))
     @app.get('/api/courses')
     def courses():
         keyword=request.args.get('q','')[:100]; page=max(1,min(1000,request.args.get('page',1,type=int) or 1))
@@ -343,6 +345,7 @@ def create_app(overrides=None):
             elif name=='focus':q=select(m.log.c.StudyMethod,func.count().label('Count'),func.avg(m.log.c.FocusScore).label('Focus')).where(m.log.c.EnrollID_FK.in_(ids)).group_by(m.log.c.StudyMethod)
             else:fail('找不到查詢',404)
             return jsonify(rows=rows(c,q),sql=str(q.compile(compile_kwargs={'literal_binds':True})))
+    register_history(app)
     oauth=OAuth(app)
     if app.config['GOOGLE_CLIENT_ID'] and app.config['GOOGLE_CLIENT_SECRET']:
         for name,scope in [('google','openid email profile'),('calendar','openid email https://www.googleapis.com/auth/calendar.app.created https://www.googleapis.com/auth/calendar.calendarlist.readonly')]:

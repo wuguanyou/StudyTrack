@@ -13,3 +13,4 @@ private/
 test-results/
 tools/
 static/reference.html
+client_secret*.json
