@@ -371,6 +371,7 @@ function renderSchema(){
 /* ---------- 導覽 ---------- */
 const VIEWS = ['home','tasks','study','remind','rewards','calendar','insights','sql','schema'];
 function go(v){ if(!VIEWS.includes(v)) v='home';
+  if(window.studyTrackSession&&!window.studyTrackSession.authenticated&&v!=='home'){openAccount();return;}
   document.querySelectorAll('section[data-view]').forEach(s=>s.hidden = s.dataset.view!==v);
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current', a.getAttribute('href')==='#'+v) || a.setAttribute('aria-current','page'));
   document.querySelectorAll('#nav a').forEach(a=>{ if(a.getAttribute('href')==='#'+v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
@@ -386,7 +387,12 @@ function renderAll(){ renderHome(); renderTasks(); renderStudy(); renderRemind()
 function resetDB(){ location.reload(); }
 
 fetch('/api/session').then(r=>{if(!r.ok)throw new Error('雲端 API 連線失敗');return r.json();}).then(s=>{
-  csrf=s.csrf; window.studyTrackSession=s; accountReady(s); fillStudents(); $('#tmLen').dispatchEvent(new Event('change'));
+  csrf=s.csrf; window.studyTrackSession=s; accountReady(s);
+  if(!s.authenticated){
+    $('#homeDue').textContent='登入後查看自己的待辦與學習紀錄。';
+    $('#loading').hidden=true;go('home');openAccount();return;
+  }
+  fillStudents(); $('#tmLen').dispatchEvent(new Event('change'));
   const busy = q(`SELECT e.RecStd_FK s, COUNT(*) n FROM TaskTable t JOIN EnrollTable e ON t.EnrollID_FK=e.EnrollID WHERE t.CompletionStatus<>'已完成' AND t.ExpirationDate BETWEEN NOW() AND datetime(NOW(),'+3 days') GROUP BY e.RecStd_FK ORDER BY n DESC LIMIT 1`)[0];
   if(busy){ ['#stuR','#stuC','#stuG'].forEach(s=>$(s).value=String(busy.s)); }
   $('#presets').innerHTML = PRESETS.map((p,i)=>`<button type="button" data-original-action="setPreset(${i})">${p[0]}</button>`).join('');

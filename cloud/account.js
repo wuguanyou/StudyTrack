@@ -7,7 +7,7 @@ function accountReady(state){
   accountEl('accountGuest').hidden=state.authenticated;
   accountEl('accountMember').hidden=!state.authenticated;
   accountEl('googleLogin').hidden=!state.google_login;
-  accountEl('accountIdentity').textContent=state.authenticated?state.user.StudentName+' · '+state.user.Email:'不登入也能照原方式操作原有學生資料。登入後只顯示自己的資料。';
+  accountEl('accountIdentity').textContent=state.authenticated?state.user.StudentName+' · '+state.user.Email:'登入後查看和管理自己的課程、待辦與讀書紀錄。';
   accountEl('googleLink').hidden=!state.authenticated||!state.google_login||!!state.user?.GoogleSub;
   if(state.authenticated&&sessionStorage.getItem('studytrack-welcome')){sessionStorage.removeItem('studytrack-welcome');openAccount();}
   const code=new URLSearchParams(location.search).get('auth_error');

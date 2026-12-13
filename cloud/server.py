@@ -1,4 +1,4 @@
-"""Local-only adapter for the original Group6 website and its Access database."""
+"""Original B interface backed by account-scoped cloud PostgreSQL data."""
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -95,8 +95,8 @@ def invalidate():
 
 
 def owner_filter(column):
-    if g.user:return column+'=?',[g.user['RecStd_FK']]
-    return column+' NOT IN (SELECT RecStd_FK FROM AccountTable)',[]
+    if not g.user:abort(401,description='請先登入，再查看自己的資料')
+    return column+'=?',[g.user['RecStd_FK']]
 
 
 def check_owner(source,eid,task=False):
@@ -230,6 +230,15 @@ def query():
 
 from local_auth import install
 ensure_auth_schema=install(app,connect,lambda:DATABASE,lock,invalidate)
+
+
+@app.before_request
+def require_personal_login():
+    public_auth={'/api/session','/api/auth/login','/api/auth/register','/api/auth/logout'}
+    if request.path.startswith('/api/') and request.path not in public_auth and not g.user:
+        abort(401,description='請先登入，再查看或修改自己的資料')
+
+
 from google_calendar import install as install_google
 install_google(app,connect,lambda:DATABASE,lock,ensure_auth_schema,invalidate)
 app.ensure_database_design=lambda:None

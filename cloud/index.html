@@ -230,7 +230,7 @@ button:active,.presets button:active{transform:scale(.94)}
     <div>
       <div class="eyebrow">第 6 組｜SQL 與資料庫設計 期末專題</div>
       <h1 style="margin-top:10px">每門課的作業、考試和讀書時間，<span class="grad">放進同一個資料庫。</span></h1>
-      <p class="lead">這個網頁裡跑的是一個真的資料庫：沿用我們 Access 期末版資料庫的資料結構，5 張資料表，課程是 115-1 全校真實開課 5071 門。網頁上每一個按鈕，背後都是一句 SQL，畫面下方會把它秀出來。</p><!--ST:HELP:home--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>從上方導覽列進入九個原版功能頁。右上角「登入」是選用入口；免登入仍可修改原有示範學生資料。</li><li>登入後只統計及讀寫自己的學習資料；全校課程目錄仍可搜尋。新帳號不會自動取得原本同名學生的歷史資料。</li><li>修改會儲存到雲端 PostgreSQL，重新整理及家中電腦關機都不會清除。本機 Access 版與雲端版各自保存資料，不會自動互相合併。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作說明</a></details><!--/ST:HELP-->
+      <p class="lead">這個網頁裡跑的是一個真的資料庫：沿用我們 Access 期末版資料庫的資料結構，5 張資料表，課程是 115-1 全校真實開課 5071 門。網頁上每一個按鈕，背後都是一句 SQL，畫面下方會把它秀出來。</p><!--ST:HELP:home--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>從上方導覽列進入九個原版功能頁。使用右上角「登入」進入個人帳號；未登入不會顯示或修改學生資料。</li><li>登入後只統計及讀寫自己的學習資料；全校課程目錄仍可搜尋。新帳號不會自動取得原本同名學生的歷史資料。</li><li>修改會儲存到雲端 PostgreSQL，重新整理及家中電腦關機都不會清除。本機 Access 版與雲端版各自保存資料，不會自動互相合併。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作說明</a></details><!--/ST:HELP-->
       <div class="controls" style="margin-top:16px">
         <button data-original-action="go('tasks')">打開我的待辦</button>
         <button class="ghost" data-original-action="go('sql')">直接寫 SQL</button>
@@ -259,7 +259,7 @@ button:active,.presets button:active{transform:scale(.94)}
 </section>
 
 <section data-view="tasks" hidden>
-  <div><div class="eyebrow">我的待辦</div><h2>選一位同學，看他接下來要做什麼</h2><p class="lead">打勾就會真的更新資料庫（UPDATE），新增待辦會真的寫進去（INSERT）。修改會實際儲存到雲端 PostgreSQL，重新整理不會清除。</p></div><!--ST:HELP:tasks--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>先確認本頁的學生選單，再選課程、類型、名稱、截止時間、優先序與預估小時，按「新增」。勾選待辦會保存完成狀態及完成時間。</li><li>優先序 1 最高、3 最低；預估時數需大於 0。登入的新帳號若沒有課程，先到「我的帳號 → 我的修課」搜尋加選。</li><li>個人資料的編輯／刪除放在「我的帳號 → 管理我的待辦／讀書紀錄」。重新載入不會還原資料；看到版本衝突時先保留自己的文字，重新載入該筆再編輯，避免覆蓋其他分頁。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作說明</a></details><!--/ST:HELP-->
+  <div><div class="eyebrow">我的待辦</div><h2>看看自己接下來要做什麼</h2><p class="lead">打勾就會真的更新資料庫（UPDATE），新增待辦會真的寫進去（INSERT）。修改會實際儲存到雲端 PostgreSQL，重新整理不會清除。</p></div><!--ST:HELP:tasks--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>先確認本頁的學生選單，再選課程、類型、名稱、截止時間、優先序與預估小時，按「新增」。勾選待辦會保存完成狀態及完成時間。</li><li>優先序 1 最高、3 最低；預估時數需大於 0。登入的新帳號若沒有課程，先到「我的帳號 → 我的修課」搜尋加選。</li><li>個人資料的編輯／刪除放在「我的帳號 → 管理我的待辦／讀書紀錄」。重新載入不會還原資料；看到版本衝突時先保留自己的文字，重新載入該筆再編輯，避免覆蓋其他分頁。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作說明</a></details><!--/ST:HELP-->
   <div class="controls"><label for="stuT">學生<select id="stuT"></select></label><button class="ghost" data-original-action="resetDB()">重新載入資料</button></div>
   <div class="grid g2">
     <div class="card"><h3>還沒完成的待辦</h3><p class="muted small" style="margin:2px 0 8px">依截止時間排序</p><div id="taskList"></div></div>
@@ -306,7 +306,7 @@ button:active,.presets button:active{transform:scale(.94)}
 </section>
 
 <section data-view="insights" hidden>
-  <div><div class="eyebrow">數據分析</div><h2>全班 30 人的資料一起看</h2></div><!--ST:HELP:insights--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>查看課程遲交率、最近 7 天讀書目標、不同讀書方式的平均專注度，以及預估時數與實際時數的差距。</li><li>免登入時分析原有示範資料，登入後只分析自己的資料。遲交率只列已完成數達門檻的課程，資料太少時可能沒有圖表。</li><li>預估與實際時數比較只包含有連結對應待辦的讀書紀錄；一般讀書表單未指定待辦的紀錄不列入，不能把空表誤認成系統沒有保存。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作說明</a></details><!--/ST:HELP-->
+  <div><div class="eyebrow">數據分析</div><h2>自己的學習資料一起看</h2></div><!--ST:HELP:insights--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>查看課程遲交率、最近 7 天讀書目標、不同讀書方式的平均專注度，以及預估時數與實際時數的差距。</li><li>登入後只分析自己的學習資料。遲交率只列已完成數達門檻的課程，資料太少時可能沒有圖表。</li><li>預估與實際時數比較只包含有連結對應待辦的讀書紀錄；一般讀書表單未指定待辦的紀錄不列入，不能把空表誤認成系統沒有保存。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作說明</a></details><!--/ST:HELP-->
   <div class="grid g2">
     <div class="card"><h3>各課程遲交率（前 10 名）</h3><p class="muted small" style="margin:2px 0 14px">已完成的待辦中，完成時間晚於截止時間的比例；只算完成數 ≥ 5 的課</p><div class="bars" id="q3"></div></div>
     <div class="card"><h3>最近 7 天讀書目標達成率</h3><p class="muted small" style="margin:2px 0 14px">近 7 天讀書小時 ÷ 每週目標</p><div class="bars" id="q4"></div></div>
@@ -358,7 +358,7 @@ erDiagram
   <div class="tablecards" id="tcards"></div>
 </section>
 <section data-view="remind" hidden>
-  <div><div class="eyebrow">提醒</div><h2>快到期的事，系統先提醒你</h2><p class="lead">老師在期中建議加入提醒功能。打開網站時，系統用一句 SQL 找出「還沒完成、而且截止時間在提醒範圍內」的待辦；讀書計時器時間到會響鈴，並自動記一筆讀書紀錄。</p></div><!--ST:HELP:remind--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>本頁可獨立選學生，並切換 24 小時、3 天或 7 天的提醒範圍；清單也包含未完成的逾期待辦。各頁學生選單互相獨立。</li><li>使用計時器前確認本頁的學生與計時課程。完整倒數結束才自動新增一筆讀書紀錄；停止、關閉分頁或重新整理不會當成已完成的讀書時段。</li><li>展示用 10 秒倒數也會寫入至少 1 分鐘的測試紀錄，請勿誤當正式學習時間。保持頁面開啟；瀏覽器休眠或節能可能延遲計時。響鈴需允許聲音並確認音量。</li><li>網頁提醒是開啟頁面時的查詢與響鈴，不是網站關閉後仍運作的背景通知。Google 日曆另外授權後才設定截止前 24 小時提醒。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作說明</a></details><!--/ST:HELP-->
+  <div><div class="eyebrow">提醒</div><h2>快到期的事，系統先提醒你</h2><p class="lead">老師在期中建議加入提醒功能。打開網站時，系統用一句 SQL 找出「還沒完成、而且截止時間在提醒範圍內」的待辦；讀書計時器時間到會響鈴，並自動記一筆讀書紀錄。</p></div><!--ST:HELP:remind--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>本頁可獨立選學生，並切換 24 小時、3 天或 7 天的提醒範圍；清單也包含未完成的逾期待辦。各頁學生選單互相獨立。</li><li>使用計時器前確認本頁的學生與計時課程。完整倒數結束才自動新增一筆讀書紀錄；停止、關閉分頁或重新整理不會當成已完成的讀書時段。</li><li>測試用 10 秒倒數也會寫入至少 1 分鐘的測試紀錄，請勿誤當正式學習時間。保持頁面開啟；瀏覽器休眠或節能可能延遲計時。響鈴需允許聲音並確認音量。</li><li>網頁提醒是開啟頁面時的查詢與響鈴，不是網站關閉後仍運作的背景通知。Google 日曆另外授權後才設定截止前 24 小時提醒。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作說明</a></details><!--/ST:HELP-->
   <div class="controls"><label for="stuR">學生<select id="stuR"></select></label><label for="remWin">提前多久提醒<select id="remWin"><option value="24">24 小時</option><option value="72" selected>3 天</option><option value="168">7 天</option></select></label></div>
   <div class="alarm" id="alarmBar"><span style="font-size:28px" id="bell">⏰</span><div class="grow" id="alarmText"></div><button id="ringBtn">響鈴提醒</button></div>
   <div class="grid g2">
@@ -412,7 +412,7 @@ erDiagram
 <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="account-head"><h3 id="accountTitle">學生登入</h3><button class="ghost" id="accountClose" type="button">關閉</button></div>
 <p id="accountIdentity" class="small muted"></p><p id="accountMessage" role="alert" class="err"></p>
 <div id="accountGuest"><a id="googleLogin" class="account-link" href="/auth/google">使用 Google 登入</a><form id="loginForm"><label>Email<input type="email" id="accountEmail" maxlength="254" autocomplete="username" required></label><label>密碼<input type="password" id="accountPassword" maxlength="128" autocomplete="current-password" required></label><label id="registerNameLabel" hidden>姓名<input id="registerName" maxlength="100" autocomplete="name"></label><div class="controls"><button id="accountSubmit">登入</button><button id="registerToggle" class="ghost" type="button">建立帳號</button></div></form><p class="small muted">新密碼至少 12 個字元；帳號資料保存在雲端 PostgreSQL。</p></div>
-<div id="accountMember" hidden><div class="controls"><button id="logoutButton" class="ghost" type="button">登出，回到原版資料</button><a id="googleLink" class="account-link" href="/auth/google?link=1">連結 Google 登入</a></div>
+<div id="accountMember" hidden><div class="controls"><button id="logoutButton" class="ghost" type="button">登出</button><a id="googleLink" class="account-link" href="/auth/google?link=1">連結 Google 登入</a></div>
 <details><summary>Google 日曆（選用）</summary><p id="calendarStatus" class="small muted"></p><a id="calendarAuthorize" href="/auth/calendar" class="account-link">授權／重新授權日曆</a><div class="controls"><button id="calendarRetry" type="button" class="ghost">重試同步</button><button id="calendarDisconnect" type="button" class="ghost">中斷連線</button></div></details>
 <details open><summary>我的修課</summary><p id="enrollmentList" class="small muted"></p><form id="courseSearchForm"><label>搜尋課名或教師<input id="courseKeyword" maxlength="100"></label><button>搜尋</button></form><div id="accountCourses"></div></details>
 <details><summary>管理我的待辦／讀書紀錄</summary><div class="controls"><select id="personalType" aria-label="資料類型"><option value="tasks">待辦</option><option value="logs">讀書紀錄</option></select><button id="personalLoad" type="button" class="ghost">載入</button></div><div id="personalRows"></div>
