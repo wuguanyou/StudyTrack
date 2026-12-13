@@ -36,3 +36,9 @@ PostgreSQL 保存全部正式資料與 CalendarSync outbox。原版報表的 SQL
 Google 登入回呼為 `${PUBLIC_URL}/auth/google/callback`；日曆回呼為 `${PUBLIC_URL}/auth/calendar/callback`，須另外加入 Google Cloud 既有網頁 OAuth 用戶端。日曆保留持久化 outbox、事件 ID、更新版本、Token 加密與失效處理。免費 Web Service 休眠時背景重試會暫停，下次喚醒再處理；已同步到 Google 的事件提醒仍由 Google 處理。
 
 `GET /health` 僅回報服務及儲存類型，不提供學生資料或憑證。免費方案有用量與休眠限制；不使用 Render 臨時檔案儲存正式資料，不自動購買付費資源。主鍵、外鍵、唯一值、欄位驗證與原有資料表結構在 PostgreSQL 中重新建立；原始 Access 檔案不修改。
+
+## 目前驗證狀態
+
+已在實際 Neon PostgreSQL 測試帳號註冊、課程搜尋與加選、待辦和讀書紀錄 CRUD、帳號資料隔離、CSRF、舊 RowVersion 拒絕及新連線的提交資料讀取。匯入的六張表已逐欄與私人 Access 快照核對一致。公開 Render 網址另通過入口保護、註冊、加選與待辦新增修改刪除，測試資料均清除。原版 CSS 及九頁導覽內容核對相同。
+
+依擁有者選擇，Google 的兩個新雲端回呼暫不儲存，Google 登入和日曆授權入口維持顯示。現階段新站的 Google 流程會因回呼尚未登記而失敗；一般帳密登入及原版資料操作可使用。日曆真實同步須在擁有者完成回呼與授權後另行驗收，不能將既有的模擬測試視為真實同步完成。

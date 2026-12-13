@@ -35,7 +35,7 @@ async function loadCalendar(){
   accountEl('calendarAuthorize').hidden=!accountState.calendar_enabled;
   accountEl('calendarDisconnect').hidden=!status;
   accountEl('calendarRetry').hidden=!status;
-  accountEl('calendarStatus').textContent=status?`日曆：${status.Status}。待同步 ${data.pending} 筆；錯誤 ${data.errors} 筆。${status.LastError||''}`:'Google 日曆尚未授權，不影響本機功能。授權後，待辦會設定截止前 24 小時提醒。';
+  accountEl('calendarStatus').textContent=status?`日曆：${status.Status}。待同步 ${data.pending} 筆；錯誤 ${data.errors} 筆。${status.LastError||''}`:'Google 日曆尚未授權，不影響其他功能。授權後，待辦會設定截止前 24 小時提醒。';
 }
 accountEl('accountOpen').addEventListener('click',accountGuard(openAccount));
 accountEl('accountClose').addEventListener('click',()=>accountEl('accountDialog').close());

@@ -6,6 +6,8 @@
 
 家中主機備援入口：[StudyTrack](https://studytrack-v2-wuguanyou.onrender.com/)（入口密碼保護、自動登記臨時隧道；主機須開機連網）。獨立雲端版使用另一個服務與 Neon PostgreSQL，不覆蓋此備援。
 
+獨立雲端入口：[StudyTrack 雲端版](https://studytrack-wuguanyou.onrender.com/)。原版介面與九頁導覽保留，課程、學生、修課、待辦、讀書紀錄及帳號已匯入並核對。Google 登入與日曆授權入口保留；新雲端網址的 OAuth 回呼暫未核准儲存，因此 Google 功能尚待完成該設定。一般帳密登入及資料操作已通過雲端測試。
+
 第 6 組學生學習與待辦管理系統。保留原始 Liquid Glass 美術、淺色／深色與九個功能頁面，改用 Python REST API、個人帳號、伺服器端 Session 及持久化資料庫。
 
 ## 本機啟動
