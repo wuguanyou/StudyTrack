@@ -1,10 +1,10 @@
 # StudyTrack
 
-**最終定案：原九頁＋角色登入＋單一本機 Access。** 正式設計與資料流以 [最終架構定案](docs/FINAL_ARCHITECTURE.md) 為準。
+**保留原九頁介面，提供本機 Access 版與獨立 PostgreSQL 雲端版。** 雲端版不依賴家中電腦開機；兩個版本的資料分開保存，後續修改不會自動合併。詳見 [獨立雲端版](docs/CLOUD.md) 與 [本機架構](docs/FINAL_ARCHITECTURE.md)。
 
 保留原有九頁與 Access 資料庫；學生個人登入及 Google Calendar 整合為新增功能。管理員可在九頁上方切換學生並直接管理資料。未來交付 ZIP 解壓後，後端讀寫其中指定的同一份 Access；見 [Access 交付說明](docs/ACCESS_DELIVERY.md)。
 
-公開服務：[StudyTrack](https://studytrack-v2-wuguanyou.onrender.com/)（已以免費 Quick Tunnel 接通本機 Access，Google 登入成功；固定隧道仍需可管理網域）。
+家中主機備援入口：[StudyTrack](https://studytrack-v2-wuguanyou.onrender.com/)（入口密碼保護、自動登記臨時隧道；主機須開機連網）。獨立雲端版使用另一個服務與 Neon PostgreSQL，不覆蓋此備援。
 
 第 6 組學生學習與待辦管理系統。保留原始 Liquid Glass 美術、淺色／深色與九個功能頁面，改用 Python REST API、個人帳號、伺服器端 Session 及持久化資料庫。
 

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StudyTrack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Layout: Apple 官網語言——淺灰底 + 白色毛玻璃面板 + 一個藍色重點色；頂部是半透明玻璃導覽列。每個操作下方秀出「剛剛執行的 SQL」 */
+:root{
+  --bg:#F5F5F7; --fg:#1D1D1F; --muted:#6E6E73; --soft:#86868B;
+  --accent:#0071E3; --accent-hi:#0077ED; --accent-soft:rgba(0,113,227,0.10);
+  --ok:#248A3D; --warn:#B25000; --bad:#D70015; --purple:#8944AB;
+  --glass:rgba(255,255,255,0.68); --glass-strong:rgba(255,255,255,0.86); --stroke:rgba(0,0,0,0.07); --hair:rgba(0,0,0,0.08);
+  --shadow:0 10px 36px rgba(0,0,0,0.06); --nav:rgba(245,245,247,0.72);
+  --code-bg:#1D1D1F; --code-fg:#F5F5F7; --code-key:#2997FF; --th:#FBFBFD;
+  --blob1:rgba(0,113,227,0.12); --blob2:rgba(191,90,242,0.09); --blob3:rgba(255,149,0,0.06);
+  --display:"Inter","Noto Sans TC","PingFang TC",-apple-system,BlinkMacSystemFont,system-ui,sans-serif; --body:"Noto Sans TC","PingFang TC",-apple-system,BlinkMacSystemFont,"Microsoft JhengHei",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --radius:22px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#000000; --fg:#F5F5F7; --muted:#A1A1A6; --soft:#86868B;
+  --accent:#2997FF; --accent-hi:#47A6FF; --accent-soft:rgba(41,151,255,0.14);
+  --ok:#30D158; --warn:#FF9F0A; --bad:#FF453A; --purple:#BF5AF2;
+  --glass:rgba(255,255,255,0.07); --glass-strong:rgba(28,28,30,0.86); --stroke:rgba(255,255,255,0.12); --hair:rgba(255,255,255,0.10);
+  --shadow:0 20px 50px rgba(0,0,0,0.5); --nav:rgba(22,22,23,0.72);
+  --code-bg:#1C1C1E; --code-fg:#F5F5F7; --code-key:#64D2FF; --th:#1C1C1E;
+  --blob1:rgba(41,151,255,0.16); --blob2:rgba(191,90,242,0.12); --blob3:rgba(255,159,10,0.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000; --fg:#F5F5F7; --muted:#A1A1A6; --soft:#86868B;
+  --accent:#2997FF; --accent-hi:#47A6FF; --accent-soft:rgba(41,151,255,0.14);
+  --ok:#30D158; --warn:#FF9F0A; --bad:#FF453A; --purple:#BF5AF2;
+  --glass:rgba(255,255,255,0.07); --glass-strong:rgba(28,28,30,0.86); --stroke:rgba(255,255,255,0.12); --hair:rgba(255,255,255,0.10);
+  --shadow:0 20px 50px rgba(0,0,0,0.5); --nav:rgba(22,22,23,0.72);
+  --code-bg:#1C1C1E; --code-fg:#F5F5F7; --code-key:#64D2FF; --th:#1C1C1E;
+  --blob1:rgba(41,151,255,0.16); --blob2:rgba(191,90,242,0.12); --blob3:rgba(255,159,10,0.05); color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;margin:0;min-height:100vh;position:relative;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(900px 640px at 92% -8%, var(--blob1), transparent 62%),
+  radial-gradient(800px 600px at -8% 105%, var(--blob2), transparent 62%),
+  radial-gradient(600px 420px at 45% 55%, var(--blob3), transparent 70%), var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--nav)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--nav);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-bottom:1px solid var(--hair)}
+header .wrap{display:flex;align-items:center;gap:20px;padding-block:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.3px}
+.brand i{width:22px;height:22px;border-radius:7px;display:inline-grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:var(--accent)}
+nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+nav a{color:var(--fg);opacity:.75;text-decoration:none;padding:6px 12px;border-radius:999px;font-size:13px;transition:opacity .2s,background .2s}
+nav a:hover{opacity:1}
+nav a[aria-current="page"]{opacity:1;background:var(--glass-strong);box-shadow:0 1px 3px rgba(0,0,0,.08),inset 0 0 0 1px var(--stroke);font-weight:500}
+main{padding-block:36px 72px}
+section[data-view]{display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.12;letter-spacing:-.02em}
+h1{font-size:clamp(32px,5.2vw,54px);font-weight:700}
+h1 .grad{color:var(--soft)}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.eyebrow{font-size:13px;font-weight:600;color:var(--warn)}
+.lead{color:var(--muted);max-width:62ch;margin:8px 0 0;font-size:16px}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);padding:24px;min-width:0;backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);box-shadow:var(--shadow)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.stat{display:grid;gap:2px}
+.stat b{font-size:32px;font-variant-numeric:tabular-nums;font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.stat span{color:var(--muted);font-size:13px}
+.stat small{color:var(--soft);font-size:11.5px;font-family:var(--mono)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.note{background:var(--glass-strong);border:1px solid var(--stroke);border-radius:var(--radius);padding:22px 22px 14px;backdrop-filter:saturate(1.8) blur(24px);-webkit-backdrop-filter:saturate(1.8) blur(24px);box-shadow:var(--shadow)}
+.note h3{color:var(--muted);font-size:13px;font-weight:600}
+.todo{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair)}
+.todo:last-child{border-bottom:0}
+.todo .t{flex:1;min-width:0}
+.todo .t div{font-weight:500}
+.todo .t small{color:var(--muted)}
+.box{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:1.5px solid var(--soft);border-radius:50%;cursor:pointer;flex:none;display:grid;place-items:center;background:transparent;transition:all .2s}
+.box:hover{border-color:var(--accent)}
+.box:checked{background:var(--accent);border-color:var(--accent)}
+.box:checked::after{content:"✓";color:#fff;font-size:12px;font-weight:700}
+.box:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px;box-shadow:0 0 0 1px var(--accent)}
+.done .t div{text-decoration:line-through;color:var(--soft)}
+.pill{font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap;font-weight:600;background:var(--glass-strong);box-shadow:inset 0 0 0 1px var(--stroke)}
+.p-due{color:var(--bad)} .p-soon{color:var(--warn)} .p-ok{color:var(--muted)} .p-done{color:var(--ok)}
+.type{font-size:12px;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:6px;margin-right:6px;font-weight:500}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--glass-strong);border:1px solid var(--stroke);border-radius:12px;padding:9px 12px;min-width:0}
+button{font:inherit;cursor:pointer;border-radius:999px;padding:9px 20px;border:0;background:var(--accent);color:#fff;font-weight:500;transition:background .2s}
+button:hover{background:var(--accent-hi)}
+button.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+button.ghost:hover{background:var(--accent-soft)}
+.sqllog{background:var(--code-bg);color:var(--code-fg);border-radius:18px;padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;min-width:0;box-shadow:var(--shadow)}
+.sqllog .h{color:var(--code-key);font-family:var(--body);font-size:12px;font-weight:600;display:block;margin-bottom:6px;white-space:normal}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(70px,9em) 1fr auto;gap:12px;align-items:center;font-size:14px}
+.bar .tr{height:8px;background:var(--hair);border-radius:999px;overflow:hidden}
+.bar .fl{height:100%;border-radius:999px;background:var(--soft)}
+.bar.top .fl{background:var(--accent)}
+.bar .v{font-variant-numeric:tabular-nums;font-size:13px;min-width:4.5em;text-align:right;color:var(--muted);font-weight:500}
+.bar.top .v{color:var(--accent)}
+.meter{height:8px;border-radius:999px;background:var(--hair);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--ok)}
+.tbl{overflow-x:auto;border:1px solid var(--stroke);border-radius:14px;max-height:460px;background:var(--glass-strong)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--hair);white-space:nowrap}
+th{position:sticky;top:0;background:var(--th);font-weight:600;color:var(--muted);font-size:12.5px}
+td{background:transparent}
+textarea{font-family:var(--mono);font-size:13px;width:100%;min-height:200px;line-height:1.55;background:var(--code-bg);color:var(--code-fg);border:0}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{background:var(--glass-strong);color:var(--fg);font-size:13px;padding:6px 14px;box-shadow:inset 0 0 0 1px var(--stroke)}
+.presets button[aria-pressed="true"]{background:var(--fg);color:var(--bg);box-shadow:none}
+.muted{color:var(--muted)} .small{font-size:13px}
+code{font-family:var(--mono);font-size:.88em;color:var(--fg);background:var(--hair);padding:1px 5px;border-radius:5px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--glass-strong);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow),inset 0 0 0 1px var(--stroke);color:var(--fg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;transition:opacity .25s}
+.err{color:var(--bad);font-family:var(--mono);font-size:13px}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+.tablecards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.tcard{border:1px solid var(--stroke);border-radius:18px;overflow:hidden;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow)}
+.tcard h4{margin:0;border-bottom:1px solid var(--hair);color:var(--fg);font-family:var(--mono);font-size:12.5px;padding:10px 14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tcard h4 span{color:var(--muted);font-family:var(--body);font-weight:500}
+.tcard ul{list-style:none;margin:0;padding:10px 14px;font-family:var(--mono);font-size:12px;display:grid;gap:3px;color:var(--muted)}
+.tcard li em{font-style:normal;color:var(--accent);font-weight:600;margin-right:4px}
+footer{color:var(--soft);font-size:12px;padding-block:20px 40px;border-top:1px solid var(--hair)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- Liquid Glass 材質：漸層透光 + 上緣高光 + 邊緣折射線 ---- */
+:root{--spring:cubic-bezier(.34,1.56,.64,1); --ease:cubic-bezier(.22,1,.36,1);
+  --lg-fill:linear-gradient(135deg,rgba(255,255,255,.80),rgba(255,255,255,.46)); --lg-rim:rgba(255,255,255,.95); --lg-shadow:0 2px 6px rgba(0,0,0,.04),0 22px 54px rgba(30,40,90,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lg-fill:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04)); --lg-rim:rgba(255,255,255,.26); --lg-shadow:0 24px 60px rgba(0,0,0,.55)}}
+:root[data-theme="dark"]{--lg-fill:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04)); --lg-rim:rgba(255,255,255,.26); --lg-shadow:0 24px 60px rgba(0,0,0,.55)}
+body::after{background:
+  radial-gradient(900px 700px at 90% -8%, var(--blob1), transparent 62%),
+  radial-gradient(800px 640px at -8% 105%, var(--blob2), transparent 62%),
+  radial-gradient(700px 520px at 50% 50%, var(--blob3), transparent 70%), var(--bg);
+  animation:drift 24s var(--ease) infinite alternate}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3%,2%,0) scale(1.06)}100%{transform:translate3d(2%,-2%,0) scale(1.02)}}
+.card,.note,.tcard,.tbl{position:relative;background:var(--lg-fill);border:1px solid var(--lg-rim);box-shadow:inset 0 1px 0 var(--lg-rim),inset 0 -1px 0 rgba(0,0,0,.04),var(--lg-shadow);backdrop-filter:blur(24px) saturate(1.9);-webkit-backdrop-filter:blur(24px) saturate(1.9);isolation:isolate}
+.card::before,.note::before,.tcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 60% at 15% 0%,rgba(255,255,255,.55),transparent 55%)}
+.card::after,.note::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,-40%),rgba(255,255,255,.35),transparent 60%);opacity:0;transition:opacity .35s var(--ease)}
+.card:hover::after,.note:hover::after{opacity:1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card::before,:root:not([data-theme="light"]) .note::before,:root:not([data-theme="light"]) .tcard::before{background:radial-gradient(120% 60% at 15% 0%,rgba(255,255,255,.12),transparent 55%)}}
+:root[data-theme="dark"] .card::before,:root[data-theme="dark"] .note::before,:root[data-theme="dark"] .tcard::before{background:radial-gradient(120% 60% at 15% 0%,rgba(255,255,255,.12),transparent 55%)}
+header{background:var(--nav);box-shadow:inset 0 -1px 0 var(--lg-rim)}
+nav a[aria-current="page"]{background:var(--lg-fill);box-shadow:inset 0 1px 0 var(--lg-rim),0 2px 8px rgba(0,0,0,.08);transition:background .3s var(--ease)}
+/* ---- 動態：彈簧進場、懸停浮起、按壓縮放 ---- */
+.card,.note,.tcard,.stat{transition:transform .5s var(--spring),box-shadow .4s var(--ease)}
+.card:hover,.tcard:hover{transform:translateY(-3px) scale(1.005)}
+button{transition:transform .35s var(--spring),background .2s,box-shadow .3s}
+button:active,.presets button:active{transform:scale(.94)}
+.reveal{animation:rise .7s var(--spring) both;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.bar .fl,.meter i{transform-origin:left;animation:grow .9s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms + 150ms)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.box{transition:transform .35s var(--spring),background .2s,border-color .2s}
+.box:active{transform:scale(.8)}
+.box:checked{animation:pop .45s var(--spring)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.todo{transition:background .25s,transform .4s var(--spring)}
+.todo:hover{transform:translateX(3px)}
+.todo.leaving{animation:leave .45s var(--ease) forwards}
+@keyframes leave{to{opacity:0;transform:translateX(30px) scale(.96)}}
+.toast{transition:opacity .3s var(--ease),transform .5s var(--spring)}
+.toast[style*="opacity: 0"]{transform:translate(-50%,16px) scale(.95)}
+.toast[style*="opacity: 1"]{transform:translate(-50%,0) scale(1)}
+.sqllog.flash{animation:flash .9s var(--ease)}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(41,151,255,.6)}100%{box-shadow:0 0 0 14px rgba(41,151,255,0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- 提醒／獎勵／月曆 ---- */
+.sqllog,textarea,code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.alarm{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(255,149,0,.16),rgba(255,59,48,.08));border:1px solid rgba(255,149,0,.35)}
+.alarm b{font-size:22px;font-family:var(--display)}
+.alarm .grow{flex:1;min-width:0}
+.ring{animation:ring .9s var(--spring) 3}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.timer{font-family:var(--display);font-size:clamp(44px,8vw,72px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.badges{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.badge{border-radius:18px;padding:16px;border:1px solid var(--stroke);background:var(--glass-strong);display:grid;gap:6px;align-content:start}
+.badge .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--accent-soft)}
+.badge.lock{opacity:.45;filter:grayscale(1)}
+.badge b{font-size:15px}
+.badge small{color:var(--muted);font-size:12px;line-height:1.45}
+.lvl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lvl b{font-family:var(--display);font-size:44px;font-weight:700;letter-spacing:-.03em;color:var(--accent)}
+.streak{font-family:var(--display);font-size:44px;font-weight:700;letter-spacing:-.03em}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .hd{font-size:12px;color:var(--muted);text-align:center;padding-bottom:2px}
+.cal .d{min-height:84px;border-radius:12px;padding:6px;background:var(--glass-strong);border:1px solid var(--stroke);display:flex;flex-direction:column;gap:3px;min-width:0;overflow:hidden}
+.cal .d.out{opacity:.35}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.cal .d .n{font-size:12px;font-weight:600;color:var(--muted)}
+.cal .ev{font-size:11px;line-height:1.3;padding:2px 5px;border-radius:6px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.done{background:var(--hair);color:var(--soft);text-decoration:line-through}
+.cal .ev.late{background:rgba(215,0,21,.10);color:var(--bad)}
+@media (max-width:640px){.cal .d{min-height:56px}.cal .ev{font-size:0;height:6px;padding:0}}
+.week{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.delta{font-size:12px;font-weight:600}
+.up{color:var(--ok)} .down{color:var(--bad)}
+</style>
+<style>
+#accountOpen{white-space:nowrap;font-size:13px;padding:8px 14px}
+#accountDialog{width:min(480px,calc(100vw - 32px));max-height:85vh;border:1px solid var(--hair);border-radius:22px;padding:24px;background:var(--bg,#f5f5f7);color:var(--ink,#1d1d1f);box-shadow:0 20px 80px #0003}
+#accountDialog::backdrop{background:#17203355;backdrop-filter:blur(4px)}
+#accountDialog .account-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#accountDialog [hidden]{display:none!important}
+#accountDialog form{display:grid;gap:12px;margin:14px 0}#accountDialog label{display:grid;gap:4px}
+#accountDialog details{margin-top:16px}#accountDialog summary{cursor:pointer;font-weight:600}
+#accountDialog .account-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--hair)}
+#accountDialog .account-row span{flex:1}#accountDialog .account-row button{padding:5px 9px;font-size:12px}
+#accountDialog .account-link{display:inline-block;color:var(--blue,#0071e3);margin:8px 12px 8px 0;font-weight:600}
+</style><style>.usage-help{margin:12px 0 18px;color:var(--muted,#63636b);font-size:13px;line-height:1.8}.usage-help summary{cursor:pointer;font-weight:600}.usage-help ul{margin:8px 0;padding-left:22px}.usage-help a{color:var(--blue,#0071e3)}</style></head><body>
+
+
+<header><div class="wrap">
+  <div class="brand"><i>✓</i>StudyTrack</div>
+  <nav id="nav">
+    <a href="#home">總覽</a><a href="#tasks">我的待辦</a><a href="#study">讀書紀錄</a><a href="#remind">提醒</a><a href="#rewards">獎勵</a><a href="#calendar">月曆</a><a href="#insights">數據分析</a><a href="#sql">SQL 實驗室</a><a href="#schema">資料庫設計</a>
+  </nav><button id="accountOpen" type="button" class="ghost">登入</button>
+</div></header>
+
+<main class="wrap">
+<div id="loading" class="loading">正在連接本機 Access…</div>
+
+<section data-view="home" hidden>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">第 6 組｜SQL 與資料庫設計 期末專題</div>
+      <h1 style="margin-top:10px">每門課的作業、考試和讀書時間，<span class="grad">放進同一個資料庫。</span></h1>
+      <p class="lead">這個網頁裡跑的是一個真的資料庫：沿用我們 Access 期末版資料庫的資料結構，5 張資料表，課程是 115-1 全校真實開課 5071 門。網頁上每一個按鈕，背後都是一句 SQL，畫面下方會把它秀出來。</p><!--ST:HELP:home--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>從上方導覽列進入九個原版功能頁。右上角「登入」是選用入口；免登入仍可修改原有示範學生資料。</li><li>登入後只統計及讀寫自己的學習資料；全校課程目錄仍可搜尋。新帳號不會自動取得原本同名學生的歷史資料。</li><li>修改儲存到解壓資料夾最外層的「02_資料庫_StudyTrack期末完整版.accdb」，不是舊版本 data 資料夾，也不會自動改寫來源 ZIP。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+      <div class="controls" style="margin-top:16px">
+        <button data-original-action="go('tasks')">打開我的待辦</button>
+        <button class="ghost" data-original-action="go('sql')">直接寫 SQL</button>
+      </div>
+    </div>
+    <div class="note">
+      <h3>未來 7 天到期（依目前日期）</h3>
+      <div id="homeDue"></div>
+    </div>
+  </div>
+  <div class="grid g4" id="stats"></div>
+  <div class="grid g2">
+    <div class="card"><h3>哪種讀書方式最專注？</h3><p class="muted small" style="margin:2px 0 14px">平均專注度（1–5 分），來自全部讀書紀錄</p><div class="bars" id="homeQ5"></div></div>
+    <div class="card"><h3>這套系統在回答的問題</h3>
+      <div class="bars small" style="gap:12px;margin-top:10px">
+        <div>① 接下來 7 天要交什麼？<span class="muted">→ 我的待辦</span></div>
+        <div>② 我的讀書時間花在哪一科？<span class="muted">→ 讀書紀錄</span></div>
+        <div>③ 這週有沒有達到讀書目標？<span class="muted">→ 讀書紀錄</span></div>
+        <div>④ 哪門課最容易遲交？<span class="muted">→ 數據分析</span></div>
+        <div>⑤ 我預估的時間準不準？<span class="muted">→ 數據分析</span></div>
+        <div>⑥ 有什麼快到期要提醒我？<span class="muted">→ 提醒</span></div>
+        <div>⑦ 我這陣子有沒有在進步？<span class="muted">→ 獎勵、月曆</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-view="tasks" hidden>
+  <div><div class="eyebrow">我的待辦</div><h2>選一位同學，看他接下來要做什麼</h2><p class="lead">打勾就會真的更新資料庫（UPDATE），新增待辦會真的寫進去（INSERT）。修改會實際儲存到這個資料夾內的 Access，重新整理不會清除。</p></div><!--ST:HELP:tasks--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>先確認本頁的學生選單，再選課程、類型、名稱、截止時間、優先序與預估小時，按「新增」。勾選待辦會保存完成狀態及完成時間。</li><li>優先序 1 最高、3 最低；預估時數需大於 0。登入的新帳號若沒有課程，先到「我的帳號 → 我的修課」搜尋加選。</li><li>個人資料的編輯／刪除放在「我的帳號 → 管理我的待辦／讀書紀錄」。重新載入不會還原資料；看到版本衝突時先保留自己的文字，重新載入該筆再編輯，避免覆蓋其他分頁。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+  <div class="controls"><label for="stuT">學生<select id="stuT"></select></label><button class="ghost" data-original-action="resetDB()">重新載入資料</button></div>
+  <div class="grid g2">
+    <div class="card"><h3>還沒完成的待辦</h3><p class="muted small" style="margin:2px 0 8px">依截止時間排序</p><div id="taskList"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>新增一筆待辦</h3>
+        <form id="addTask" class="grid" style="gap:10px;margin-top:10px">
+          <label for="atCourse">課程<select id="atCourse" required></select></label>
+          <div class="controls">
+            <label for="atType">類型<select id="atType"><option>作業</option><option>考試</option><option>報告</option><option>閱讀</option><option>其他</option></select></label>
+            <label for="atPri">優先<select id="atPri"><option value="1">1 最高</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+            <label for="atHrs">預估小時<input id="atHrs" type="number" min="0.5" step="0.5" value="2" style="width:6em"></label>
+          </div>
+          <label for="atTitle">待辦名稱<input id="atTitle" required value="期末專題簡報"></label>
+          <label for="atDue">截止時間<input id="atDue" type="datetime-local" value="2026-11-12T23:59" required></label>
+          <button type="submit">新增</button>
+        </form>
+      </div>
+      <div class="sqllog" id="logT"><span class="h">剛剛執行的 SQL</span>（還沒有操作）</div>
+    </div>
+  </div>
+</section>
+
+<section data-view="study" hidden>
+  <div><div class="eyebrow">讀書紀錄</div><h2>時間花在哪裡、這週有沒有達標</h2></div><!--ST:HELP:study--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>確認學生及課程，輸入實際讀書分鐘、方式與專注度，再按「記錄」。原表單在送出時記錄讀書結束時間。</li><li>分鐘只能為 1～1440 的整數；本頁表單以 5 分鐘為級距。專注度為 1～5；同一筆紀錄若對應待辦，必須屬於同一筆修課。</li><li>最近 7 天會隨目前日期變動；原始示範資料年代較早時，最近 7 天可能顯示 0，並不代表紀錄遺失。每週目標來自學生的 ReadingGoals 欄位。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+  <div class="controls"><label for="stuS">學生<select id="stuS"></select></label></div>
+  <div class="grid g2">
+    <div class="card"><h3>最近 7 天 vs 每週目標</h3><div id="goal" style="margin-top:12px"></div>
+      <h3 style="margin-top:22px">各科累計讀書時數</h3><div class="bars" id="perCourse" style="margin-top:12px"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>記一筆讀書時間</h3>
+        <form id="addLog" class="grid" style="gap:10px;margin-top:10px">
+          <label for="alCourse">課程<select id="alCourse" required></select></label>
+          <div class="controls">
+            <label for="alMin">分鐘<input id="alMin" type="number" min="5" step="5" value="90" style="width:6em"></label>
+            <label for="alMethod">方式<select id="alMethod"><option>自習</option><option>讀書會</option><option>線上課程</option><option>刷題</option><option>上課複習</option></select></label>
+            <label for="alFocus">專注度<select id="alFocus"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+          </div>
+          <button type="submit">記錄</button>
+        </form>
+      </div>
+      <div class="sqllog" id="logS"><span class="h">剛剛執行的 SQL</span>（還沒有操作）</div>
+    </div>
+  </div>
+</section>
+
+<section data-view="insights" hidden>
+  <div><div class="eyebrow">數據分析</div><h2>全班 30 人的資料一起看</h2></div><!--ST:HELP:insights--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>查看課程遲交率、最近 7 天讀書目標、不同讀書方式的平均專注度，以及預估時數與實際時數的差距。</li><li>免登入時分析原有示範資料，登入後只分析自己的資料。遲交率只列已完成數達門檻的課程，資料太少時可能沒有圖表。</li><li>預估與實際時數比較只包含有連結對應待辦的讀書紀錄；一般讀書表單未指定待辦的紀錄不列入，不能把空表誤認成系統沒有保存。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+  <div class="grid g2">
+    <div class="card"><h3>各課程遲交率（前 10 名）</h3><p class="muted small" style="margin:2px 0 14px">已完成的待辦中，完成時間晚於截止時間的比例；只算完成數 ≥ 5 的課</p><div class="bars" id="q3"></div></div>
+    <div class="card"><h3>最近 7 天讀書目標達成率</h3><p class="muted small" style="margin:2px 0 14px">近 7 天讀書小時 ÷ 每週目標</p><div class="bars" id="q4"></div></div>
+    <div class="card"><h3>讀書方式 vs 專注度</h3><p class="muted small" style="margin:2px 0 14px">次數、平均專注度、平均分鐘</p><div class="tbl" id="q5t"></div></div>
+    <div class="card"><h3>預估時數準不準？</h3><p class="muted small" style="margin:2px 0 14px">有對應待辦的讀書紀錄：實際小時減預估小時，正數代表低估</p><div id="q7s"></div><div class="tbl" id="q7t" style="margin-top:12px;max-height:260px"></div></div>
+  </div>
+</section>
+
+<section data-view="sql" hidden>
+  <div><div class="eyebrow">SQL 實驗室</div><h2>直接對資料庫下指令</h2><p class="lead">按一個範例，或自己改寫後按「執行」。這些就是我們在 Access 裡用的查詢，只有日期函數換成網頁版資料庫（SQLite）的寫法：Access 的 <code>Now() + 7</code> 在這裡寫成 <code>datetime(NOW(),'+7 days')</code>。NOW() 使用目前時間；查詢資料來自本機 Access，表單修改會保存到 Access。</p></div><!--ST:HELP:sql--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>按 Q1～Q8 範例查詢，或自行修改 SELECT，再按「執行」；Ctrl／Command + Enter 也可執行。查詢只包含目前模式可見的五張業務表。</li><li>為保留原版日期函數，SELECT 在後端只讀記憶體相容層運算，資料來源仍是 Access；實際新增與修改會直接提交到 Access。不是瀏覽器內的臨時資料庫。</li><li>「專注度 9」是預期失敗的驗證示範，不會寫入。「U3 快到期自動調優先」會真的把目前可見且未完成的近 3 天待辦改成優先 1，請勿當成只看結果的查詢。其他任意 INSERT／UPDATE／DELETE 不開放。</li><li>查詢最多回傳一萬筆，超出時請加條件。帳號、密碼雜湊、Session 與 Google Token 不開放透過此頁查詢。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+  <div class="presets" id="presets"></div>
+  <label for="sqlbox" class="small">SQL<textarea id="sqlbox" spellcheck="false"></textarea></label>
+  <div class="controls"><button id="runBtn">執行</button><span class="muted small" id="sqlMeta"></span></div>
+  <div id="sqlOut"></div>
+</section>
+
+<section data-view="schema" hidden>
+  <div><div class="eyebrow">資料庫設計</div><h2>5 張資料表，用修課當中心</h2><p class="lead">學生和課程是多對多（一個學生修很多課、一門課很多學生），所以中間用「修課」表接起來；待辦和讀書紀錄都掛在修課底下，就知道「誰的哪一科」。</p></div><!--ST:HELP:schema--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>原五張業務表保留：學生、課程、修課、待辦及讀書紀錄。修課連接學生與課程，待辦和讀書紀錄透過修課判斷所屬學生。</li><li>登入／日曆另有 AccountTable、SessionTable、GoogleConnection、CalendarSync 四張系統表。讀書紀錄的 TaskEnrollID_FK 用於「可不指定待辦，但指定時必須同修課」的完整性規則。</li><li>待辦與讀書紀錄增加 RowVersion，以偵測兩個分頁的舊版本編輯。主鍵自動編號出現跳號是正常現象，刪除或失敗的新增不一定會重用編號。</li><li>同名 .laccdb 是正常的 Access 鎖定協調檔；不要刪除它來解鎖。資料表設計、關聯修改、壓縮修復與備份應先關閉網站後端及 Access。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+  <div class="card" style="overflow-x:auto"><pre class="mermaid">
+erDiagram
+  StudentTable ||--o{ EnrollTable : "修"
+  CourseTable  ||--o{ EnrollTable : "被修"
+  EnrollTable  ||--o{ TaskTable : "有待辦"
+  EnrollTable  ||--o{ StudyLogTable : "有讀書紀錄"
+  TaskTable    |o--o{ StudyLogTable : "同一門課的待辦"
+  StudentTable { int RecStd PK
+    text StudentID UK
+    text StudentName
+    decimal ReadingGoals }
+  CourseTable { int CourseCode PK
+    text CourseNumber
+    text CourseName
+    text Teacher }
+  EnrollTable { int EnrollID PK
+    int RecStd_FK FK
+    int CourseCode_FK FK
+    text EnrollStatus }
+  TaskTable { int TaskID PK
+    int EnrollID_FK FK
+    text TaskType
+    datetime ExpirationDate
+    text CompletionStatus }
+  StudyLogTable { int LogID PK
+    int EnrollID_FK FK
+    int TaskID_FK FK
+    int Minutes
+    int FocusScore }
+</pre></div>
+  <div class="tablecards" id="tcards"></div>
+</section>
+<section data-view="remind" hidden>
+  <div><div class="eyebrow">提醒</div><h2>快到期的事，系統先提醒你</h2><p class="lead">老師在期中建議加入提醒功能。打開網站時，系統用一句 SQL 找出「還沒完成、而且截止時間在提醒範圍內」的待辦；讀書計時器時間到會響鈴，並自動記一筆讀書紀錄。</p></div><!--ST:HELP:remind--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>本頁可獨立選學生，並切換 24 小時、3 天或 7 天的提醒範圍；清單也包含未完成的逾期待辦。各頁學生選單互相獨立。</li><li>使用計時器前確認本頁的學生與計時課程。完整倒數結束才自動新增一筆讀書紀錄；停止、關閉分頁或重新整理不會當成已完成的讀書時段。</li><li>展示用 10 秒倒數也會寫入至少 1 分鐘的測試紀錄，請勿誤當正式學習時間。保持頁面開啟；瀏覽器休眠或節能可能延遲計時。響鈴需允許聲音並確認音量。</li><li>網頁提醒是開啟頁面時的查詢與響鈴，不是網站關閉後仍運作的背景通知。Google 日曆另外授權後才設定截止前 24 小時提醒。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+  <div class="controls"><label for="stuR">學生<select id="stuR"></select></label><label for="remWin">提前多久提醒<select id="remWin"><option value="24">24 小時</option><option value="72" selected>3 天</option><option value="168">7 天</option></select></label></div>
+  <div class="alarm" id="alarmBar"><span style="font-size:28px" id="bell">⏰</span><div class="grow" id="alarmText"></div><button id="ringBtn">響鈴提醒</button></div>
+  <div class="grid g2">
+    <div class="card"><h3>提醒清單</h3><p class="muted small" style="margin:2px 0 8px">依截止時間排序，紅色是已逾期</p><div id="remList"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>讀書計時器</h3><p class="muted small" style="margin:2px 0 10px">時間到會響鈴，並把這段時間寫成一筆讀書紀錄（INSERT）。展示時可用「示範 10 秒」。</p>
+        <div class="timer" id="timerTxt">25:00</div>
+        <div class="controls" style="margin-top:12px">
+          <label for="tmCourse">科目<select id="tmCourse"></select></label>
+          <label for="tmLen">長度<select id="tmLen"><option value="1500">25 分鐘</option><option value="3000">50 分鐘</option><option value="10" selected>示範 10 秒</option></select></label>
+          <button id="tmStart">開始</button><button class="ghost" id="tmStop">停止</button>
+        </div>
+      </div>
+      <div class="sqllog" id="logR"><span class="h">剛剛執行的 SQL</span>（還沒有操作）</div>
+    </div>
+  </div>
+</section>
+
+<section data-view="rewards" hidden>
+  <div><div class="eyebrow">獎勵</div><h2>用點數、連續天數和徽章，鼓勵大家持續使用</h2><p class="lead">助教在期中建議加入獎勵機制。這裡沒有另外新增資料表，所有點數和徽章都是用 SQL 從既有的待辦和讀書紀錄即時算出來的，所以資料一更新，獎勵就跟著更新。</p></div><!--ST:HELP:rewards--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>選擇學生查看點數、等級、連續讀書天數、徽章及目前可見資料的排行榜。登入後僅可見本人，不能拿個人模式的排名當成完整班級排名。</li><li>準時完成待辦加 10 點、遲交完成加 3 點；每筆讀書紀錄每滿 30 分鐘加 1 點，專注度 5 另加 2 點。點數由資料即時計算，不另外手動發放。</li><li>刪除或修改紀錄會影響點數與徽章；連續天數依實際日期計算。示範紀錄較舊，今天的連續天數可能是 0。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+  <div class="controls"><label for="stuG">學生<select id="stuG"></select></label></div>
+  <div class="grid g4">
+    <div class="card"><h3>總點數</h3><div class="lvl" style="margin-top:6px"><b id="ptTotal">0</b><span class="muted" id="ptLevel"></span></div><div class="meter" style="margin-top:10px"><i id="ptBar" style="width:0%"></i></div><p class="muted small" id="ptNext" style="margin:6px 0 0"></p></div>
+    <div class="card"><h3>連續讀書</h3><div class="streak" id="stk" style="margin-top:6px">0</div><p class="muted small" id="stkNote" style="margin:4px 0 0"></p></div>
+    <div class="card"><h3>點數怎麼來</h3><div class="small" id="ptRule" style="display:grid;gap:4px;margin-top:8px"></div></div>
+  </div>
+  <div class="card"><h3>徽章</h3><p class="muted small" style="margin:2px 0 12px">灰色是還沒解鎖的，條件寫在下面</p><div class="badges" id="badges"></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>全班點數排行榜</h3><div class="bars" id="board" style="margin-top:12px"></div></div>
+    <div class="sqllog" id="logG" style="align-self:start"><span class="h">排行榜用的 SQL</span></div>
+  </div>
+</section>
+
+<section data-view="calendar" hidden>
+  <div><div class="eyebrow">月曆</div><h2>一個月的待辦，一眼看完</h2><p class="lead">把待辦依截止日期放進月曆。藍色是還沒完成、紅色是逾期、灰色是已完成。上方可以用關鍵字搜尋，或只看某一種類型。</p></div><!--ST:HELP:calendar--><details class="usage-help"><summary>操作說明與注意事項</summary><ul><li>先確認學生，用上／下月切換月份，並以關鍵字或類型篩選待辦；藍色未完成、紅色逾期、灰色已完成。這個原版月曆主要顯示待辦截止日期。</li><li>此頁是本機資料視圖，不等於已授權 Google 日曆。需在「我的帳號 → Google 日曆」另外授權，才會建立個人 StudyTrack 日曆並同步待辦及讀書時段。</li><li>離線時本機仍可儲存，同步工作留在 Access，啟動後端且連上網路後再重試。刪除前請確認資料；24 小時提醒也受 Google／瀏覽器通知設定影響。</li></ul><a href="/help" target="_blank" rel="noopener">完整操作、備份與鎖定說明</a></details><!--/ST:HELP-->
+  <div class="controls"><label for="stuC">學生<select id="stuC"></select></label><label for="calKw">搜尋待辦<input id="calKw" placeholder="例如：報告"></label><label for="calType">類型<select id="calType"><option value="">全部</option><option>作業</option><option>考試</option><option>報告</option><option>閱讀</option><option>其他</option></select></label><button class="ghost" id="calPrev">‹ 上個月</button><button class="ghost" id="calNext">下個月 ›</button></div>
+  <div class="card"><h3 id="calTitle"></h3><div class="cal" id="cal" style="margin-top:12px"></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>本週 vs 上週</h3><p class="muted small" style="margin:2px 0 12px">每週報告：讀書時數、完成件數、準時率</p><div class="week" id="weekRpt"></div></div>
+    <div class="sqllog" id="logC" style="align-self:start"><span class="h">月曆用的 SQL</span></div>
+  </div>
+</section>
+</main>
+<footer class="wrap">StudyTrack・第 6 組：林典邑、林渝桓、吳冠佑、徐翰宇、陳翰昇、劉家祥、蔡旭知。資料為課堂展示用的模擬資料，基準日 2026/11/05。</footer>
+<div class="toast" id="toast" style="opacity:0" aria-live="polite"></div>
+
+
+
+
+
+<dialog id="accountDialog" aria-labelledby="accountTitle"><div class="account-head"><h3 id="accountTitle">學生登入</h3><button class="ghost" id="accountClose" type="button">關閉</button></div>
+<p id="accountIdentity" class="small muted"></p><p id="accountMessage" role="alert" class="err"></p>
+<div id="accountGuest"><a id="googleLogin" class="account-link" href="/auth/google">使用 Google 登入</a><form id="loginForm"><label>Email<input type="email" id="accountEmail" maxlength="254" autocomplete="username" required></label><label>密碼<input type="password" id="accountPassword" maxlength="128" autocomplete="current-password" required></label><label id="registerNameLabel" hidden>姓名<input id="registerName" maxlength="100" autocomplete="name"></label><div class="controls"><button id="accountSubmit">登入</button><button id="registerToggle" class="ghost" type="button">建立帳號</button></div></form><p class="small muted">新密碼至少 12 個字元；帳號資料保存在這份本機 Access。</p></div>
+<div id="accountMember" hidden><div class="controls"><button id="logoutButton" class="ghost" type="button">登出，回到原版資料</button><a id="googleLink" class="account-link" href="/auth/google?link=1">連結 Google 登入</a></div>
+<details><summary>Google 日曆（選用）</summary><p id="calendarStatus" class="small muted"></p><a id="calendarAuthorize" href="/auth/calendar" class="account-link">授權／重新授權日曆</a><div class="controls"><button id="calendarRetry" type="button" class="ghost">重試同步</button><button id="calendarDisconnect" type="button" class="ghost">中斷連線</button></div></details>
+<details open><summary>我的修課</summary><p id="enrollmentList" class="small muted"></p><form id="courseSearchForm"><label>搜尋課名或教師<input id="courseKeyword" maxlength="100"></label><button>搜尋</button></form><div id="accountCourses"></div></details>
+<details><summary>管理我的待辦／讀書紀錄</summary><div class="controls"><select id="personalType" aria-label="資料類型"><option value="tasks">待辦</option><option value="logs">讀書紀錄</option></select><button id="personalLoad" type="button" class="ghost">載入</button></div><div id="personalRows"></div>
+<form id="personalEditor" hidden><div id="taskFields"><label>待辦名稱<input id="editTitle" maxlength="255"></label><label>截止時間<input id="editDue" type="datetime-local"></label></div><div id="logFields"><label>分鐘<input id="editMinutes" type="number" min="1" max="1440"></label><label>專注度<input id="editFocus" type="number" min="1" max="5"></label><label>方式<select id="editMethod"><option>自習</option><option>讀書會</option><option>線上課程</option><option>刷題</option><option>上課複習</option></select></label></div><button>儲存修改</button></form></details></div></dialog><script src="/account.js"></script><script src="/app.js"></script></body></html>
