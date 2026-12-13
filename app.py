@@ -43,6 +43,10 @@ def datevalue(value):
     except (TypeError,ValueError): fail('請輸入有效日期與時間')
 
 def create_app(overrides=None):
+    mode=(overrides or {}).get('APP_MODE',os.getenv('APP_MODE','backend'))
+    if mode=='host_backup_gateway':
+        from host_backup_gateway import create_gateway
+        return create_gateway(overrides)
     app=Flask(__name__,static_folder=None)
     app.config.update(APP_MODE=os.getenv('APP_MODE','backend'),APP_ENV=os.getenv('APP_ENV','development'),
         PUBLIC_URL=os.getenv('PUBLIC_URL','http://127.0.0.1:8000').rstrip('/'),
