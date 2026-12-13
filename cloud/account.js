@@ -29,6 +29,20 @@ async function loadEnrollments(){
   const data=await accountAPI('/api/enrollments');
   accountEl('enrollmentList').textContent=data.rows.filter(r=>r.EnrollStatus==='修課中').map(r=>r.CourseName).join('、')||'尚未修課，請先搜尋並加選一門課，再使用原本的待辦與讀書表單。';
 }
+let coursePickerTarget=null;
+async function searchAccountCourses(){
+  const data=await accountAPI('/api/courses?q='+encodeURIComponent(accountEl('courseKeyword').value));
+  accountEl('accountCourses').innerHTML=data.rows.map(r=>`<div class="account-row"><span>${accountEscape(r.CourseName)} · ${accountEscape(r.Teacher)}</span><button type="button" class="ghost" data-enroll="${r.CourseCode}">加選</button></div>`).join('')||'查無課程，請更換課名或教師關鍵字。';
+}
+async function openCoursePicker(target){
+  coursePickerTarget=target;await openAccount();
+  accountEl('courseSearchForm').closest('details').open=true;
+  await searchAccountCourses();accountEl('courseKeyword').focus();
+}
+document.addEventListener('click',accountGuard(async e=>{
+  const button=e.target.closest('[data-course-picker]');
+  if(button)await openCoursePicker(button.dataset.coursePicker);
+}));
 async function loadCalendar(){
   const data=await accountAPI('/api/calendar/status');
   const status=data.connection;
@@ -54,13 +68,21 @@ accountEl('loginForm').addEventListener('submit',accountGuard(async e=>{
 }));
 accountEl('logoutButton').addEventListener('click',accountGuard(async()=>{await accountAPI('/api/auth/logout','POST',{});location.reload();}));
 accountEl('courseSearchForm').addEventListener('submit',accountGuard(async e=>{
-  e.preventDefault();const data=await accountAPI('/api/courses?q='+encodeURIComponent(accountEl('courseKeyword').value));
-  accountEl('accountCourses').innerHTML=data.rows.map(r=>`<div class="account-row"><span>${accountEscape(r.CourseName)} · ${accountEscape(r.Teacher)}</span><button type="button" class="ghost" data-enroll="${r.CourseCode}">加選</button></div>`).join('')||'查無課程';
+  e.preventDefault();await searchAccountCourses();
 }));
 accountEl('accountDialog').addEventListener('click',accountGuard(async e=>{
   const button=e.target.closest('[data-enroll],[data-edit],[data-delete]');if(!button)return;button.disabled=true;
   try{
-    if(button.dataset.enroll){await accountAPI('/api/enrollments','POST',{CourseCode:Number(button.dataset.enroll)});await loadEnrollments();renderAll();}
+    if(button.dataset.enroll){
+      const code=Number(button.dataset.enroll);
+      const enrolled=await accountAPI('/api/enrollments','POST',{CourseCode:code});
+      await loadEnrollments();renderAll();button.textContent='已加選';toast('已加選課程，課程選單已更新');
+      if(coursePickerTarget){
+        const target=accountEl(coursePickerTarget),row=enrolled.rows.find(r=>r.CourseCode===code);
+        if(row)target.value=String(row.EnrollID);
+        accountEl('accountDialog').close();target.focus();coursePickerTarget=null;
+      }
+    }
     else if(button.dataset.edit){await editPersonal(button.dataset.kind,Number(button.dataset.edit));}
     else if(button.dataset.delete){if(!confirm('確定刪除這筆自己的資料？對應日曆事件也會刪除。'))return;await accountAPI('/api/'+button.dataset.kind+'/'+button.dataset.delete,'DELETE',undefined,{'If-Match':button.dataset.version});await loadPersonal();renderAll();}
   }finally{button.disabled=false;}

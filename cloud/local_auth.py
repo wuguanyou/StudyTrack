@@ -170,7 +170,7 @@ def install(app,connect,database,lock,invalidate):
                     if old:cur.execute('UPDATE EnrollTable SET EnrollStatus=? WHERE EnrollID=?','修課中',old[0])
                     else:cur.execute('INSERT INTO EnrollTable (RecStd_FK,CourseCode_FK,EnrollStatus) VALUES (?,?,?)',g.user['RecStd_FK'],code,'修課中')
                     c.commit();invalidate()
-                cur.execute('SELECT e.EnrollID,e.EnrollStatus,c.CourseName FROM EnrollTable e INNER JOIN CourseTable c ON e.CourseCode_FK=c.CourseCode WHERE e.RecStd_FK=?',g.user['RecStd_FK'])
+                cur.execute('SELECT e.EnrollID,e.EnrollStatus,c.CourseCode,c.CourseName FROM EnrollTable e INNER JOIN CourseTable c ON e.CourseCode_FK=c.CourseCode WHERE e.RecStd_FK=?',g.user['RecStd_FK'])
                 return jsonify(rows=[dict(zip((d[0] for d in cur.description),r)) for r in cur.fetchall()])
             except Exception:c.rollback();raise
             finally:c.close()

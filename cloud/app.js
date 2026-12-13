@@ -66,6 +66,15 @@ function fillStudents(){
   ['#stuT','#stuS','#stuR','#stuG','#stuC'].forEach(s=>$(s).innerHTML = opts);
 }
 function courseOpts(stdId){ return q(`SELECT e.EnrollID, c.CourseName FROM EnrollTable e JOIN CourseTable c ON e.CourseCode_FK=c.CourseCode WHERE e.RecStd_FK=? AND e.EnrollStatus='修課中' ORDER BY c.CourseName`,[stdId]).map(r=>`<option value="${r.EnrollID}">${esc(r.CourseName)}</option>`).join(''); }
+function refreshCourseSelect(id,stdId){
+  const select=$('#'+id),previous=select.value,options=courseOpts(stdId);
+  select.innerHTML=options||'<option value="">尚未加選課程，請先搜尋／加選</option>';
+  select.disabled=!options;
+  if(options&&Array.from(select.options).some(o=>o.value===previous))select.value=previous;
+  const form=select.closest('form');
+  if(form)form.querySelector('button[type="submit"],button:not([type])').disabled=!options;
+  if(id==='tmCourse')$('#tmStart').disabled=!options;
+}
 
 /* ---------- 我的待辦 ---------- */
 const Q_TASKS = `SELECT t.TaskID, c.CourseName, t.TaskType, t.TaskTitle, t.ExpirationDate, t.Priority, t.CompletionStatus
@@ -82,7 +91,7 @@ function renderTasks(){
   const done = justDone.size ? q(`SELECT t.TaskID, c.CourseName, t.TaskType, t.TaskTitle, t.ExpirationDate FROM (TaskTable t JOIN EnrollTable e ON t.EnrollID_FK=e.EnrollID) JOIN CourseTable c ON e.CourseCode_FK=c.CourseCode WHERE e.RecStd_FK=? AND t.TaskID IN (${[...justDone].join(',')})`,[sid]) : [];
   $('#taskList').innerHTML = done.map(r=>`<div class="todo done"><input type="checkbox" class="box" checked disabled aria-label="已完成"><div class="t"><div><span class="type">${esc(r.TaskType)}</span>${esc(r.TaskTitle)}</div><small>${esc(r.CourseName)}</small></div><span class="pill p-done">剛完成</span></div>`).join('') +
     rows.map(r=>{ const [cls,txt]=dueClass(r.ExpirationDate); return `<div class="todo"><input type="checkbox" class="box" data-id="${r.TaskID}" id="tk${r.TaskID}" aria-label="完成 ${esc(r.TaskTitle)}"><label class="t" for="tk${r.TaskID}" style="color:inherit;font-size:inherit;display:block"><div><span class="type">${esc(r.TaskType)}</span>${esc(r.TaskTitle)}</div><small>${esc(r.CourseName)}｜截止 ${fmt(r.ExpirationDate)}｜優先 ${r.Priority}｜${esc(r.CompletionStatus)}</small></label><span class="pill ${cls}">${txt}</span></div>`; }).join('') || '<p class="muted">全部完成了！</p>';
-  $('#atCourse').innerHTML = courseOpts(sid);
+  refreshCourseSelect('atCourse',sid);
 }
 document.addEventListener('change', e=>{
   if(e.target.matches('#taskList .box[data-id]')){
@@ -108,7 +117,7 @@ function renderStudy(){
   const pct = Math.round(g.h/g.goal*100);
   $('#goal').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><span><b style="font-size:26px;font-family:var(--mono)">${g.h}</b> / ${g.goal} 小時</span><span class="pill ${pct>=100?'p-done':pct>=60?'p-soon':'p-due'}">達成 ${pct}%</span></div><div class="meter" style="margin-top:8px"><i style="width:${Math.min(100,pct)}%"></i></div>`;
   bars('#perCourse', q(`SELECT c.CourseName n, ROUND(SUM(l.Minutes)/60.0,1) h FROM (StudyLogTable l JOIN EnrollTable e ON l.EnrollID_FK=e.EnrollID) JOIN CourseTable c ON e.CourseCode_FK=c.CourseCode WHERE e.RecStd_FK=? GROUP BY c.CourseName ORDER BY h DESC`,[sid]),'n','h',' 小時');
-  $('#alCourse').innerHTML = courseOpts(sid);
+  refreshCourseSelect('alCourse',sid);
 }
 $('#stuS').addEventListener('change', renderStudy);
 $('#addLog').addEventListener('submit', e=>{
@@ -249,7 +258,7 @@ function renderRemind(){
     : `<b>${esc(name)}，目前沒有快到期的待辦</b>`;
   $('#remList').innerHTML = rows.map(r=>{ const h=r['剩餘小時']; const cls=h<0?'p-due':h<=24?'p-soon':'p-ok'; const txt=h<0?`逾期 ${Math.ceil(-h/24)} 天`:h<=24?`剩 ${h} 小時`:`剩 ${Math.floor(h/24)} 天`;
     return `<div class="todo"><span style="font-size:18px">${h<0?'⚠️':h<=24?'⏰':'🔔'}</span><div class="t"><div><span class="type">${esc(r.TaskType)}</span>${esc(r.TaskTitle)}</div><small>${esc(r.CourseName)}｜截止 ${fmt(r.ExpirationDate)}｜優先 ${r.Priority}</small></div><span class="pill ${cls}">${txt}</span></div>`; }).join('') || '<p class="muted">沒有需要提醒的待辦。</p>';
-  $('#tmCourse').innerHTML = courseOpts(sid);
+  refreshCourseSelect('tmCourse',sid);
   showSQL('#logR', Q_REMIND, [sid, String(win)]);
 }
 $('#stuR').addEventListener('change', renderRemind);

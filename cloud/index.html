@@ -267,6 +267,7 @@ button:active,.presets button:active{transform:scale(.94)}
       <div class="card"><h3>新增一筆待辦</h3>
         <form id="addTask" class="grid" style="gap:10px;margin-top:10px">
           <label for="atCourse">課程<select id="atCourse" required></select></label>
+          <button type="button" class="ghost" data-course-picker="atCourse">搜尋／加選課程</button>
           <div class="controls">
             <label for="atType">類型<select id="atType"><option>作業</option><option>考試</option><option>報告</option><option>閱讀</option><option>其他</option></select></label>
             <label for="atPri">優先<select id="atPri"><option value="1">1 最高</option><option value="2" selected>2</option><option value="3">3</option></select></label>
@@ -292,6 +293,7 @@ button:active,.presets button:active{transform:scale(.94)}
       <div class="card"><h3>記一筆讀書時間</h3>
         <form id="addLog" class="grid" style="gap:10px;margin-top:10px">
           <label for="alCourse">課程<select id="alCourse" required></select></label>
+          <button type="button" class="ghost" data-course-picker="alCourse">搜尋／加選課程</button>
           <div class="controls">
             <label for="alMin">分鐘<input id="alMin" type="number" min="5" step="5" value="90" style="width:6em"></label>
             <label for="alMethod">方式<select id="alMethod"><option>自習</option><option>讀書會</option><option>線上課程</option><option>刷題</option><option>上課複習</option></select></label>
@@ -368,6 +370,7 @@ erDiagram
         <div class="timer" id="timerTxt">25:00</div>
         <div class="controls" style="margin-top:12px">
           <label for="tmCourse">科目<select id="tmCourse"></select></label>
+          <button type="button" class="ghost" data-course-picker="tmCourse">搜尋／加選課程</button>
           <label for="tmLen">長度<select id="tmLen"><option value="1500">25 分鐘</option><option value="3000">50 分鐘</option><option value="10" selected>示範 10 秒</option></select></label>
           <button id="tmStart">開始</button><button class="ghost" id="tmStop">停止</button>
         </div>
